@@ -77,13 +77,13 @@ function learningPlayTogether(){
  var a=learningPage('Games & competitions','play');node('h2','Your turn. My turn. Everyone’s in.',a,'lSectionTitle');node('p','Choose a game and cheer each other on. Every game here works without AI.',a,'lIntro');
  var games=node('div',undefined,a,'lSubjectGrid');
  learningCard(games,'🤝','Play with a friend','Invite a friend for a game and chat',function(){window.ETMFriends.open()},'mint');
- learningCard(games,'⚓','Killybegs fishing','Board Rachel D or Paula and sail from the quay',function(){
+ learningCard(games,'⚓','Killybegs fishing','Explore Killybegs on foot, drive from Parkhead or take a fishing boat out',function(){
    const dialog=node('dialog',undefined,document.body,'harbourGame');
    dialog.setAttribute('aria-label','Killybegs fishing');
    const back=btn('← Back to games',()=>dialog.close(),dialog,'quietButton');
    const frame=node('iframe',undefined,dialog);
-   frame.title='Killybegs fishing fleet';
-   frame.src='games/killybegs/Killybegs_Harbour_Trial.html?v=rev48-skipper';
+   frame.title='Killybegs Free Roam · Rev 63';
+   frame.src='games/killybegs/Killybegs_Harbour_Trial.html?v=rev63-free-roam';
    dialog.addEventListener('close',()=>{window.ETMScreen?.closeFishing(dialog);dialog.remove()},{once:true});dialog.showModal();back.focus();
  },'blue');
  gameChoiceCard(games,'quiz','🏆','Family quiz','Play a quiz, make a question or open saved questions',learningQuizHome,'pink');
