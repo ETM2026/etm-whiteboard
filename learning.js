@@ -77,13 +77,13 @@ function learningPlayTogether(){
  var a=learningPage('Games & competitions','play');node('h2','Your turn. My turn. Everyone’s in.',a,'lSectionTitle');node('p','Choose a game and cheer each other on. Every game here works without AI.',a,'lIntro');
  var games=node('div',undefined,a,'lSubjectGrid');
  learningCard(games,'🤝','Play with a friend','Invite a friend for a game and chat',function(){window.ETMFriends.open()},'mint');
- learningCard(games,'⚓','Killybegs fishing','Explore Killybegs on foot, drive from Parkhead or take a fishing boat out',function(){
+ learningCard(games,'⚓','Killybegs fishing','Rev 66 RC3 · Fish from the pier, take a trawler out or drive through town.',function(){
    const dialog=node('dialog',undefined,document.body,'harbourGame');
    dialog.setAttribute('aria-label','Killybegs fishing');
    const back=btn('← Back to games',()=>dialog.close(),dialog,'quietButton');
    const frame=node('iframe',undefined,dialog);
-   frame.title='Killybegs Free Roam · Rev 63';
-   frame.src='games/killybegs/Killybegs_Harbour_Trial.html?v=rev63-free-roam';
+   frame.title='Killybegs Fishing Simulator · Rev 66 RC3';
+   frame.src='games/killybegs/Killybegs_Harbour_Trial.html?v=rev66-rc3-0270afc0';
    dialog.addEventListener('close',()=>{window.ETMScreen?.closeFishing(dialog);dialog.remove()},{once:true});dialog.showModal();back.focus();
  },'blue');
  gameChoiceCard(games,'quiz','🏆','Family quiz','Play a quiz, make a question or open saved questions',learningQuizHome,'pink');
