@@ -12,7 +12,19 @@
  });cache.clear();pending.clear();var compressor=context.createDynamicsCompressor();compressor.threshold.value=-10;compressor.knee.value=12;compressor.ratio.value=4;compressor.attack.value=.003;compressor.release.value=.2;var master=context.createGain();master.gain.value=.75;compressor.connect(master);master.connect(context.destination);output=compressor}return context}
  async function load(pitch){var a=audio();if(!a)return false;var sample=nearest(pitch),name=sample.name;if(cache.has(name))return true;if(pending.has(name))return pending.get(name);var request=fetch('assets/piano/'+name+'.mp3').then(function(r){if(!r.ok)throw Error('Piano sample unavailable');return r.arrayBuffer()}).then(function(data){return a.decodeAudioData(data)}).then(function(buffer){if(context===a)cache.set(name,buffer);return true}).catch(function(){return false}).finally(function(){if(pending.get(name)===request)pending.delete(name)});pending.set(name,request);return request}
  async function prepare(pitches){audio();pitches=pitches||[48,51,54,57,60,63,66,69,72];return (await Promise.all(Array.from(new Set(pitches.map(function(p){return nearest(p).midi}))).map(load))).every(Boolean)}
- function play(pitch,duration,volume){if(!Number.isFinite(pitch)||pitch<21||pitch>108)return;var a=audio(),sample=nearest(pitch),buffer=cache.get(sample.name);if(a&&a.state!=='running')a.resume().catch(()=>{});if(!a||!buffer){load(pitch);fallback(pitch,duration,volume);return}try{var start=a.currentTime,source=a.createBufferSource(),gain=a.createGain(),hold=Math.max(.06,Math.min(20,Number(duration)||.5)),level=Math.max(0,Math.min(.7,(volume===undefined?.13:volume)*3)),end=Math.min(buffer.duration/Math.pow(2,(pitch-sample.midi)/12),hold+.32);source.buffer=buffer;source.playbackRate.value=Math.pow(2,(pitch-sample.midi)/12);gain.gain.setValueAtTime(0,start);gain.gain.linearRampToValueAtTime(level,start+.004);gain.gain.setValueAtTime(level,start+Math.min(hold,end-.005));gain.gain.linearRampToValueAtTime(0,start+end);source.connect(gain);gain.connect(output);source.start(start);source.stop(start+end+.01);source.onended=function(){source.disconnect();gain.disconnect()}}catch(e){fallback(pitch,duration,volume)}}
+ function play(pitch,duration,volume){if(!Number.isFinite(pitch)||pitch<21||pitch>108)return;var a=audio(),sample=nearest(pitch),buffer=cache.get(sample.name);if(a&&a.state!=='running')a.resume().catch(()=>{});if(!a||!buffer){load(pitch);fallback(pitch,Math.min(duration||.5,.75),volume);return}try{var start=a.currentTime,source=a.createBufferSource(),gain=a.createGain(),hold=Math.max(.06,Math.min(20,Number(duration)||.5)),level=Math.max(0,Math.min(.7,(volume===undefined?.13:volume)*3)),end=Math.min(buffer.duration/Math.pow(2,(pitch-sample.midi)/12),hold+.32);source.buffer=buffer;source.playbackRate.value=Math.pow(2,(pitch-sample.midi)/12);gain.gain.setValueAtTime(0,start);gain.gain.linearRampToValueAtTime(level,start+.004);gain.gain.setValueAtTime(level,start+Math.min(hold,end-.005));gain.gain.linearRampToValueAtTime(0,start+end);source.connect(gain);gain.connect(output);source.start(start);source.stop(start+end+.01);source.onended=function(){source.disconnect();gain.disconnect()};
+   return function release(){
+     const time=a.currentTime;
+     if(time>=start+end)return;
+     if(gain.gain.cancelAndHoldAtTime) gain.gain.cancelAndHoldAtTime(time);
+     else {
+       const value=gain.gain.value;
+       gain.gain.cancelScheduledValues(time);
+       gain.gain.setValueAtTime(value,time);
+     }
+     gain.gain.linearRampToValueAtTime(0,time+.14);
+     source.stop(time+.16);
+   }}catch(e){fallback(pitch,duration,volume)}}
  let previousType=null;
  function mediaSession(on){
    const session=window.navigator?.audioSession;
@@ -185,7 +197,7 @@
  document.addEventListener?.('visibilitychange',()=>{
    if(!document.hidden)return;
    const c=coach;
-   if(c){c.audioRequest=(c.audioRequest||0)+1;if(c.running&&c.listening){toggleCoachPause();soundHelp()}}
+   if(c){c.keyboardRelease?.();c.audioRequest=(c.audioRequest||0)+1;if(c.running&&c.listening){toggleCoachPause();soundHelp()}}
    if(filePlayer?.element)filePlayer.element.pause();
  });
  const baseFinish=finishCoach;

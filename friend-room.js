@@ -403,7 +403,7 @@
     status.setAttribute('role','status');let last=null;
     function paint(){
       const names=invites.names().filter(n=>!r.duo||(r.actor.role==='dad'?FAMILY.includes(n):n==='Dad')),key=JSON.stringify(names);if(key===last)return;last=key;buttons.replaceChildren();
-      if(!names.length)node('p',r.duo?'Open ETM on the other device and choose your family profile. Their name will appear here.':'Waiting for family to come online. You can also share the link below.',buttons);
+      if(!names.length)node('p',r.duo?'Open ETM on the other device and choose your family profile. Their name will appear here.':inviteReady(r)?'No family online yet. You can share your invitation below.':'Waiting for family to come online.',buttons);
       async function invitePerson(name){
         if(r.sending)return;r.sending=true;invites.forget(r.directId);
         const id=await invites.invite(name,r.duo?r.token+(r.spell?(r.spell==='ga'?'.spellga':'.spell'):'.duo'):link(r).split('#play=')[1],msg=>{
@@ -425,6 +425,13 @@
     const heading=node('h2',r.partner?'You and '+r.partner:r.status,card);window.etmMotif?.(heading,r.partner||r.name);
     if(r.partner){r.connectionNote=node('p',r.waiting?'Rejoining '+r.partner+'… Your game is here.':'',card);r.connectionNote.setAttribute('role','status');r.connectionNote.hidden=!r.waiting}
     if(r.named&&!r.partner&&!r.candidate)directOptions(r,card);
+    if(r.named && !r.duo && !r.partner && !r.candidate && !r.ready){
+      node('p',typeof Peer==='undefined'?'Guest link unavailable. Check your connection and reload ETM.':'Waiting for a guest link. You can still invite family.',card,'lSmall');
+      if(typeof Peer!=='undefined'&&!r.directId&&!r.sending)btn('Retry guest link',()=>{
+        if(active(r)&&!r.partner&&!r.candidate&&!r.ready&&!r.directId&&!r.sending)
+          start(hex(crypto.getRandomValues(new Uint8Array(24))),true);
+      },card,'quietButton');
+    }
     if(inviteReady(r)){
       node('p','Playing with a guest? Send them this private link and keep ETM open.',card);
       btn('Copy invitation',async()=>{
@@ -528,7 +535,25 @@
     }
   },refreshPaper(name,paper){
     if(room&&active(room)&&room.paperOwner===name&&room.paperBoard)room.paperBoard.receive(paper);
-  },together(inviteName='',spell=false){if(!familyActor())return;if(room&&active(room)){draw(room);return}chosenGame='rally';operation='add';myStep=2;start(hex(crypto.getRandomValues(new Uint8Array(24))),true,null,null,true,inviteName,spell)},open:lobby,leave,arrive,describe,joinVisit(visit,other,id){
+  },together(inviteName='',spell=false){
+    if(!familyActor())return;
+    const startSession=()=>{
+      chosenGame='rally';operation='add';myStep=2;
+      start(hex(crypto.getRandomValues(new Uint8Array(24))),true,null,null,true,inviteName,spell);
+    };
+    if(!room || !active(room)){startSession();return}
+    const current=room;
+    if(current.duo && current.spell===spell && (!inviteName || inviteName===current.partner)){draw(current);return}
+    const title=current.duo?(current.spell?'Spelling':'Maths together'):titles[current.game];
+    const page=learningPage(spell?'Spell with Dad':'Maths together','friends',home);
+    const card=node('div',undefined,page,'friendCard');
+    node('h2',title+' is still open',card);
+    node('p',current.partner?'Leaving ends your turn with '+current.partner+'.':'Leaving cancels your invitation.',card);
+    btn('Return to '+title,()=>{if(active(current))draw(current);else home()},card,'quietButton');
+    btn(spell?'Leave and start spelling':'Leave and start maths',()=>{
+      if(active(current))startSession();else home();
+    },card,'primaryButton');
+  },open:lobby,leave,arrive,describe,joinVisit(visit,other,id){
     const info=describe(visit);if(!info||!actor())return;inviteGame=info.game;pendingInvite='';if(validOp(info.op))operation=info.op;if(info.duo&&!(actor().role==='dad'?FAMILY.includes(other.name):other.name==='Dad'))return;start(info.token,false,other,id,!!info.duo,'',info.spell);
   },choose(id){if(Object.hasOwn(titles,id))chosenGame=id;lobby()},rally(op,step){chosenGame='rally';operation=validOp(op)?op:'add';myStep=validStep(step)?step:2;lobby()}};
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&room&&active(room)&&room.unread&&panel?.isConnected&&thread?.isConnected){paintChat(room);room.unread=0;updateHeader(room)}});

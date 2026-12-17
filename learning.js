@@ -36,23 +36,29 @@ function learningHome(){
  if(child){
    window.etmMotif?.(heading,name);const prompt=node('div',undefined,a,'playHeading');
    node('h2','What shall we play?',prompt);
-   const recent=name==='Emily'?(pieceStore()[name]||[]).filter(p=>p.lastPlayed).sort((x,y)=>y.lastPlayed-x.lastPlayed)[0]:null;
+   const recent=name==='Emily'?window.ETMStudio?.current():null;
    const nextMath=mathsRecommendation(p,name); const pairs=()=>launch('memory',{});
    const choices=name==='Matthew'?[
      ['🔎','Find a picture',()=>launch('detective')],['✏️','Draw a wish',async()=>{const actor=accessSession;await santaRoom();if(actor===accessSession&&santaView?.record&&santaView.container.isConnected)santaDrawing({title:'',kind:'draw',icon:'gift',note:'',url:'',photo:''},null)}],['🃏','Match the pairs',pairs]
    ]:name==='Tommy'?[
      ['📖','Read a word',()=>launch('read')],['🃏','Match the pairs',pairs],['🏁','Play with a friend',()=>window.ETMFriends.open()]
    ]:[
-     ['🎹',recent?'Continue '+recent.title:'Find the note',recent?()=>openCoach(recent):()=>musicSolo('note')],['🔢',ETM_DISCOVERY.skills[nextMath.kind].title,()=>discoveryStart(nextMath.kind,'challenge')],['🏁','Race a friend',()=>window.ETMFriends.rally('add',2)]
+     ['🎹',recent?(recent.assigned?'Play ':'Continue ')+recent.piece.title:'My piano',recent?()=>window.ETMStudio.resume(recent):learningMusic],['🔢',ETM_DISCOVERY.skills[nextMath.kind].title,()=>discoveryStart(nextMath.kind,'challenge')],['🏁','Race a friend',()=>window.ETMFriends.rally('add',2)]
    ];
    if(name==='Matthew'&&profileSettings(name).spokenChoices!==false&&window.speechSynthesis)learningSpeak('Pick a picture. Find something, draw a wish, or match the cards.');
    if(name==='Matthew'&&window.speechSynthesis){const sound=btn(profileSettings(name).spokenChoices===false?'Turn spoken welcome on':'Mute spoken welcome',()=>{const enabled=profileSettings(name).spokenChoices===false;setProfileSettings(name,{spokenChoices:enabled});if(!enabled)window.speechSynthesis.cancel();sound.textContent=enabled?'Mute spoken welcome':'Turn spoken welcome on'},prompt,'quietButton')}
    btn('🔊 Hear my choices',()=>learningSpeak(choices.map(c=>c[1]).join('. ')),prompt,'quietButton');
-   const play=node('div',undefined,a,'childChoices');
+   const play=node('div',undefined,a,name==='Emily'?'childChoices studioChoices':'childChoices');
    for(const [symbol,label,action] of choices){
      const card=btn('',action,play,'childChoice');const art=node('span',symbol,card,'choiceArt');art.setAttribute('aria-hidden','true');paintRoomIcon(art,symbol);node('strong',label,card);
+     if(symbol==='🎹' && recent) node('small',window.ETMStudio.description(recent.piece,recent.options),card);
    }
-   if(name==='Emily')btn('My spellings',()=>spellingRoom(),a,'lPill');btn('All activities →',learningAllActivities,a,'primaryButton'); 
+   const quick=node('div',undefined,a,'roomQuick');
+   if(name==='Emily'){
+     btn('My spellings',()=>spellingRoom(),quick,'lPill');
+     btn('My pieces',()=>sheetRoom(),quick,'lPill');
+   }
+   btn('All activities →',learningAllActivities,quick,'primaryButton');
  }
  if(typeof familyActor==='function'&&familyActor())btn(child?'Maths with Dad':'Maths together',()=>window.ETMFriends.together(),a,'primaryButton duoHome');
  var wishes=btn('',function(){santaRoom()},a,'wishShortcut');node('span','✉',wishes,'wishStamp');node('strong','Santa’s List',wishes);node('span','Open my wishes →',wishes,'wishAction');
@@ -184,6 +190,7 @@ function learningMath(){
  learningCard(grid,'🔢','Learn & practise','One place for numbers, fractions, time and more',learningPracticeSetup,'peach');
  learningCard(grid,'±','Number tables','Addition, subtraction and times tables',ttHome,'mint');
  learningCard(grid,'🔎','Homework helper','Method hints and separate practice',learningHomework,'blue');
+ if(learningName()!=='Matthew')btn('Open a ten · subtraction',()=>discoveryStart('exchange','teach'),a,'lPill');
  if(dadUnlocked())learningCard(grid,'🤝','Practise with Dad','Choose a child and send a shared question',teacherMaths,'lilac');
  if(!pl.guest&&(dadUnlocked()?FAMILY:[learningName()]).some(n=>Object.keys(learningState.profiles[n]?.copybook||{}).length))btn('Kept maths pages',()=>window.ETMFriends.copybook(),a,'lPill');
  btn('My progress',learningProgress,a,'quietButton');
@@ -313,7 +320,20 @@ function learningBackups(){if(!dadUnlocked())return;var a=learningPage('Backup &
   const feedback=node('p','Make recovery copies smaller while keeping their contents.',a);feedback.setAttribute('role','status');
   btn('Make room safely',()=>{const n=storageMakeRoom();feedback.textContent=n?'Recovery copies made smaller. Try the save again.':'Recovery copies are already as small as ETM can make them. Keep your backup if saves still fail.'},a,'quietButton');}
 function learningMusic(){
- if(window.ETMPiano)window.ETMPiano.prepare();stopCoach();musicPractice=null;var a=learningPage('Music','music'),layout=node('div',undefined,a,'studyMusicLayout'),main=node('div',undefined,layout),grid=node('div',undefined,main,'lSubjectGrid');if(typeof studySidebar==='function')studySidebar(layout);showContinuePiece(main);node('p','A little listening, reading and playing. Your RIAM settings stay the same.',a,'lIntro');learningCard(grid,'🎼','Notes & theory','Recognise notes and musical signs',learningMusicKnowledge,'blue');learningCard(grid,'🥁','Listening & rhythm','Copy a rhythm and hear what changes',musicListeningRoom,'peach');learningCard(grid,'🎹','Scales','Your RIAM exercises',scaleRoom,'mint');learningCard(grid,'📖','My pieces','Add a score, review it and play',sheetRoom,'lilac');btn('Import a music file',scoreFilePicker,main,'quietButton');btn('Music progress',function(){learningProgress()},main,'quietButton');var settings=profileSettings(learningName());btn('RIAM '+gradeLabel(settings.musicGrade)+' · '+settings.musicYear,function(){musicLevelPicker(learningName(),learningMusic)},a,'quietButton');btn('Race together',learningPlayTogether,a,'quietButton');var sound=node('details',undefined,a,'lDisclosure');node('summary','Piano sound',sound);node('p','Sampled Salamander Grand Piano V3 by Alexander Holm · CC BY 3.0. Samples load from ETM; a simple tone is used if they are unavailable.',sound,'lSmall');var credit=node('a','Sample source and licence',sound);credit.href='assets/piano/README.txt';credit.target='_blank';credit.rel='noopener noreferrer';
+ if(window.ETMPiano)window.ETMPiano.prepare();stopCoach();musicPractice=null;var a=learningPage('Music','music'),layout=node('div',undefined,a,'studyMusicLayout'),main=node('div',undefined,layout),grid=node('div',undefined,main,'lSubjectGrid');if(typeof studySidebar==='function')studySidebar(layout);showContinuePiece(main);
+ const mini=node('div',undefined,main,'miniLesson');
+ main.insertBefore(mini,grid);
+ const notes=node('div',undefined,mini,'lessonNotes');
+ notes.setAttribute('aria-hidden','true');
+ for(const [i,tone] of ['C','D','E','G','G','F','E','D'].entries()){
+   const chip=node('span',tone,notes);
+   chip.style.setProperty('--pitch',[0,1,2,4,4,3,2,1][i]);
+ }
+ const copy=node('div',undefined,mini);
+ node('strong','Two Gs, two taps',copy);
+ node('small','Try eight notes with your right hand.',copy);
+ btn('Play two bars',()=>openCoach(demoPiece(),{first:1,last:2,hand:'right',mode:'wait',speed:100,names:true,view:'falling',keyboard:true,loop:false}),mini,'primaryButton');
+ node('p','A little listening, reading and playing. Your RIAM settings stay the same.',a,'lIntro');learningCard(grid,'🎼','Notes & theory','Recognise notes and musical signs',learningMusicKnowledge,'blue');learningCard(grid,'🥁','Listening & rhythm','Copy a rhythm and hear what changes',musicListeningRoom,'peach');learningCard(grid,'🎹','Scales','Your RIAM exercises',scaleRoom,'mint');learningCard(grid,'📖','My pieces','Add a score, review it and play',sheetRoom,'lilac');btn('Import a music file',scoreFilePicker,main,'quietButton');btn('Music progress',function(){learningProgress()},main,'quietButton');var settings=profileSettings(learningName());btn('RIAM '+gradeLabel(settings.musicGrade)+' · '+settings.musicYear,function(){musicLevelPicker(learningName(),learningMusic)},a,'quietButton');btn('Race together',learningPlayTogether,a,'quietButton');var sound=node('details',undefined,a,'lDisclosure');node('summary','Piano sound',sound);node('p','Sampled Salamander Grand Piano V3 by Alexander Holm · CC BY 3.0. Samples load from ETM; a simple tone is used if they are unavailable.',sound,'lSmall');var credit=node('a','Sample source and licence',sound);credit.href='assets/piano/README.txt';credit.target='_blank';credit.rel='noopener noreferrer';
 }
 function learningMusicKnowledge(){var a=learningPage('Notes & theory','music',learningMusic),grid=node('div',undefined,a,'lSubjectGrid');learningCard(grid,'🎶','Today’s music warm-up','A few minutes matched to your profile',musicWarmup,'mint');learningCard(grid,'🎼','Find the note','Choose your round length, practise or challenge family',function(){musicSolo('note')},'blue');learningCard(grid,'🎵','Music quiz','Notes, signs and musical ideas',function(){musicSolo('quiz')},'lilac');}
 function learningPieces(){
@@ -460,23 +480,38 @@ function spellingRound(area,words,test,owner,observe,resume=false,lang='en'){
       node('h2','Round complete',card);
       for(const [label,set] of [['Got it first time',round.first],['Fixed it',round.fixed],['Remembered on your own',round.remembered]])if(set.length)node('p',label+' · '+set.join(', '),card);
       node('p',score,card);profile().spellingResult={score,at:Date.now()};save();observe?.(score);
-      if(round.missed.length)node('p','Words to practise · '+round.missed.join(', '),card);
-      if(round.missed.length)btn('Practise missed words',()=>spellingRound(area,round.missed,false,owner,observe,false,lang),card,'primaryButton');
+      const remaining=round.missed.filter(w=>!round.remembered.includes(w));
+      if(remaining.length)node('p','Words to practise · '+remaining.join(', '),card);
+      else if(round.missed.length)node('p','You remembered every word you fixed.',card);
+      if(remaining.length)btn('Practise missed words',()=>spellingRound(area,remaining,false,owner,observe,false,lang),card,'primaryButton');
       btn('My spellings',()=>spellingRoom(owner,lang),card,'lPill');return;
     }
     const revisit=round.index>=round.count,recall=!revisit&&round.review?.includes(word);
-    const heading=node('strong',recall?'Remember from last time':revisit?'Remember it again':'Word '+(round.index+1)+' of '+round.count,card);window.etmMotif?.(heading,owner);
+    card.classList.add('spellStudio');
+    const strip=node('div',undefined,card,'wordStrip');
+    node('small',round.language==='ga'?'Gaeilge':'English',strip);
+    const heading=node('strong',recall?'Remember from last time':revisit?'Remember it again':'Word '+(round.index+1)+' of '+round.count,strip);
+    const track=node('div',undefined,card,'wordTrack');
+    const current=node('div',undefined,track);
+    current.style.width=(100*Math.min(round.index,round.count)/round.count)+'%';
+    window.etmMotif?.(heading,owner);
     const irish=round.language==='ga';
     const clip=irish&&profile().spellingList?.clips?.find(c=>c.word===word&&/^data:audio\//.test(c.audio));
     const hasVoice=clip||window.speechSynthesis&&(!irish||window.speechSynthesis.getVoices().some(v=>/^ga(?:-|$)/i.test(v.lang)));
     const hear=()=>clip?new Audio(clip.audio).play().catch(()=>{if(card.isConnected&&!card.querySelector('.audioWord')){round.covered=round.index;node('strong',word,card,'audioWord')}}):learningSpeak(word.toLowerCase()==='hopping'?'Hopping. The rabbit is hopping over the log.':word,irish?'ga-IE':'en-IE');
     if(hasVoice){btn('Hear the word',hear,card,'lPill');hear();}
-    if((!recall&&round.preview)||(!hasVoice&&round.covered!==round.index)){node('h2',word,card);btn('Ready to spell',()=>{round.preview=false;round.covered=round.index;save();show()},card,'primaryButton');return}
+    if((!recall&&round.preview)||(!hasVoice&&round.covered!==round.index)){node('h2',word,card,'spellSample');btn('Ready to spell',()=>{round.preview=false;round.covered=round.index;save();show()},card,'primaryButton');return}
     const label=node('label','Spell the word',card),input=node('input',undefined,label);
     input.maxLength=60;input.autocomplete='off';input.spellcheck=false;input.setAttribute('autocorrect','off');
     const report=()=>observe?.('Word '+(round.index+1)+' · '+word+' → '+input.value);
     const status=node('p','',card);status.setAttribute('role','status');
     let tiles,slots;
+    let hintCopy=null;
+    const retry=btn('Hide it & try again',()=>{
+      status.replaceChildren();hintCopy=null;retry.hidden=true;
+      input.value='';changed();input.focus();
+    },card,'lPill');
+    retry.hidden=true;
     function tilesPaint(){
       if(!tiles)return;
       const used=new Map();slots.replaceChildren();
@@ -487,11 +522,15 @@ function spellingRound(area,words,test,owner,observe,resume=false,lang='en'){
       });
       for(const b of tiles.children){const n=used.get(b.textContent)||0;b.disabled=n>0;if(n)used.set(b.textContent,n-1)}
     }
-    function changed(){tilesPaint();report()}
+    function changed(){
+      if(hintCopy){hintCopy.remove();hintCopy=null;retry.hidden=true}
+      tilesPaint();report()
+    }
     if(irish)spellingFadaKeys(card,input,changed);
     input.oninput=changed;report();
     function check(){
-      const typed=input.value.trim().normalize('NFC').toLowerCase(),target=word.toLowerCase();if(!typed||input.disabled)return;
+      const typed=input.value.trim().normalize('NFC').toLowerCase(),target=word.normalize('NFC').toLowerCase();if(input.disabled||!card.isConnected)return;
+      if(!typed){status.textContent='Try a letter first.';input.focus();return}
       const ok=typed===target;
       if(!observe&&(!ok||(recall&&ok&&!round.tried&&hasVoice&&round.covered!==round.index))){
         const book=profile();book.review=(book.review||[]).filter(r=>r.word!==word);book.review.push({word,at:Date.now(),ok});
@@ -502,9 +541,11 @@ function spellingRound(area,words,test,owner,observe,resume=false,lang='en'){
         while(start<target.length&&typed[start]===target[start])start++;
         while(end<target.length-start&&end<typed.length-start&&target.at(-end-1)===typed.at(-end-1))end++;
         const repair=target.slice(start,target.length-end);
-        status.replaceChildren();node('span',word.slice(0,start),status);node('mark',repair,status);node('span',end?word.slice(-end):'',status);
+        status.replaceChildren();hintCopy=node('span',undefined,status,'wordFix');
+        node('span',target.slice(0,start),hintCopy);node('mark',repair,hintCopy);node('span',end?target.slice(-end):'',hintCopy);
+        retry.hidden=false;
         const hint=irish&&repair.length===1&&'áéíóú'.includes(repair)&&typed[start]===repair.normalize('NFD')[0]?'Add a fada to the '+typed[start]+'.':target==='hopping'&&typed==='hoping'?'Double the p before ing.':repair?'Look at the highlighted letters.':'Look for an extra letter.';
-        node('span',' · '+hint,status);learningSpeak(hint);input.focus();input.setSelectionRange(start,Math.max(start,typed.length-end));return;
+        node('span',hint,status);learningSpeak(hint);input.focus();input.setSelectionRange(start,Math.max(start,typed.length-end));return;
       }
       if(ok&&!round.tried)(revisit?round.remembered:round.first).push(word);
       if(ok&&round.tried&&!revisit){round.fixed.push(word);round.queue.push(word)}
@@ -512,12 +553,14 @@ function spellingRound(area,words,test,owner,observe,resume=false,lang='en'){
       const message=round.tried?'You fixed '+word+'!':revisit?'You remembered '+word+'!':'You got it!';
       round.index++;round.tried=false;round.preview=!round.test&&round.index<round.count;save();
       if(deferred){show();return}
-      status.textContent=message;learningSpeak(message);
+      retry.hidden=true;status.textContent=message;status.className='fixedWord';learningSpeak(message);
       setTimeout(()=>{if(card.isConnected)show()},900);
     }
     const submit=btn(deferred?'Next word':'Check spelling',check,card,'primaryButton');input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();check()}};
     if(!round.test&&!revisit&&!recall){
-      slots=node('div',undefined,card,'spellTiles');tiles=node('div',undefined,card,'spellTiles');
+      const tray=node('details',undefined,card,'tileDrawer');
+      node('summary','Use letter tiles',tray);
+      slots=node('div',undefined,tray,'spellTiles');tiles=node('div',undefined,tray,'spellTiles');
       for(const letter of ETM_CORE.shuffle(Array.from(word)))btn(letter,()=>{if(input.disabled)return;const pos=input.selectionStart??input.value.length;input.setRangeText(letter,pos,input.selectionEnd??pos,'end');changed()},tiles,'mathTile');
     }
     input.focus();

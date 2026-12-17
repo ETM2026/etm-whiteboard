@@ -164,3 +164,214 @@ button.wishShortcut{display:flex;align-items:center;gap:12px;width:100%;margin:1
 .harbourGame .fishingWatchBadge{position:absolute;top:0;right:0}
 .fishingWatchBadge button{min-height:44px;color:white;background:#245950}
 body:has(.screenSharePanel.viewer) .privateCall:not(.callInHeader){z-index:24001}
+
+/* Family practice */
+.roomQuick,.takeActions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.roomQuick button,.takeActions button{margin:0}
+.roomQuick{justify-content:flex-start;margin:12px 0}
+.studioChoices{grid-template-columns:1.55fr 1fr 1fr}
+.studioChoices .childChoice:first-child,.practiceReturn{
+  background:linear-gradient(120deg,#153f50,#205d64);color:#fff;
+  border:1px solid #18535a;box-shadow:0 4px 0 #113b48
+}
+.studioChoices .childChoice:first-child strong{color:white;overflow-wrap:anywhere}
+.studioChoices small,.practiceReturn p{font-size:15px;color:#c5f3e8}
+.studioChoices .childChoice{padding:22px 14px;min-height:188px}
+.practiceReturn{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:18px 22px;margin-bottom:22px;border-radius:20px}
+.practiceReturn h3{margin:6px 0;color:#fff;overflow-wrap:anywhere}
+.practiceReturn p{margin:0}
+.practiceReturn small,.studioKicker{font-weight:800;letter-spacing:1.4px;font-size:12px}
+.practiceReturn small{color:#ffd78e}
+.practiceReturn button{background:#ffde9a;color:#24374a;border:0;box-shadow:0 3px 0 #daa659}
+.detectiveClue{background:#fff5da;border:2px dashed #d49c45;border-radius:20px;font-size:42px;margin-left:16px;filter:saturate(.6)}
+body[data-view=coach] .clubBody{max-width:1020px;padding-top:10px}
+body[data-view=coach] .pageHeading{margin:5px 0 10px}
+body[data-view=coach] .pageHeading h1{font-size:clamp(22px,3vw,30px);margin:0}
+body[data-view=coach] .roomBreadcrumb{margin:0;min-height:36px}
+body[data-view=coach] .activityArea{max-width:940px;margin:0 auto}
+.studioBanner{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:10px}
+.studioSettings[open]{flex-basis:100%}
+.studioSettings summary{cursor:pointer;background:#e6f3ef;border-radius:14px;color:#164e4d;min-height:44px;padding:12px 14px;font-weight:600;list-style:none}
+.studioSettings summary b{margin-left:14px;color:#116457;text-decoration:underline}
+.studioSettings .coachBasics{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin:8px 0}
+.studioSettings .coachOptions{margin:8px auto;padding:12px}
+.studioSettings .coachOptionGrid select,.practiceAssign select{font-size:16px;min-height:44px;min-width:0}
+.studioSettings .coachOptionGrid label span,.studioSettings .coachOptions summary{font-size:14px;color:#314e57}
+.studioSettings .coachOptionGrid label{min-width:0}
+.studioBanner .coachViewTabs{margin:0;gap:2px;padding:3px;border-radius:16px;background:#e4e9ef}
+.studioBanner .coachViewTabs button{background:transparent;box-shadow:none;border:0;font-size:15px;min-height:42px;color:#354966;padding:8px 14px}
+.studioBanner .coachViewTabs [aria-pressed=true]{color:white;background:#2c4667;border-radius:14px}
+.studioStage{border-radius:24px;padding:12px 16px 6px;border:1px solid #d5e0e5;background:white;box-shadow:0 6px 28px #203c5610}
+.studioStage .coachStatus{font-size:clamp(16px,2.1vw,21px)!important;font-weight:700;color:#163f58;line-height:1.3;margin:0 0 8px;min-height:28px}
+.studioStage .coachTransport{gap:7px;margin:0 auto 12px}
+.studioStage .coachTransport button{font-size:15px;min-height:44px;padding:9px 16px}
+.studioStage .coachTransport button[hidden]{display:none}
+.studioStage .coachView{margin:0 auto;border-radius:14px}
+.studioStage .rollView,.studioStage .pianoScroller{display:block;position:relative;overflow-x:auto;max-width:100%;margin:0;padding:0;scrollbar-width:thin}
+.studioStage .keyRail{position:relative;background:#1c2b49;padding-bottom:5px}
+.studioStage .fallingCanvas{width:100%;height:clamp(148px,27dvh,310px);max-height:none;pointer-events:none}
+.studioStage .coachKeyboard{height:clamp(104px,17dvh,152px);min-width:0;background:#192934}
+.studioStage .coachKeyboard button{transform:translateX(-50%);font-size:clamp(13px,1.8vw,19px);font-weight:bold;box-sizing:border-box;min-width:0;padding:0 0 8px}
+.studioStage .coachKeyboard .whiteKey{height:98%;background:linear-gradient(#e0e7f2,#fff 47%);color:#385675;border:1px solid #8da1b3}
+.studioStage .coachKeyboard .blackKey{height:62%;font-size:12px;color:#c9d8e7;background:linear-gradient(90deg,#203149,#314863,#172133);border:1px solid #09152a;box-shadow:0 4px 0 #081527}
+.studioStage .coachKeyboard .expectedKey{background:#ade8fc;color:#163c56;box-shadow:inset 0 -7px #3ca6d4}
+.studioStage .coachKeyboard .pressed{background:#88dbb6;color:#164437;box-shadow:inset 0 -6px #359d74}
+.studioStage .studyTracking{margin:10px auto 4px}
+.studioStage .studyTracking span{color:#466072;font-size:14px}
+.studioStage .bigDrum{margin:10px auto;display:block;font-size:20px}
+.coachResults .studioKicker{color:#24746a}
+.coachResults h2{color:#1d4655;font-size:22px;line-height:1.3}
+.coachResults p{font-size:16px;color:#42596b}
+.coachResults .studyResult{padding:14px;margin:12px 0}
+.coachResults .studyResult h3,.coachResults .studyResult p{margin:3px}
+.coachResults .studyPercent{font-size:26px}
+body:has(.tradeCard) .pageHeading{margin:10px 0}
+body:has(.tradeCard) .pageHeading h1{font-size:clamp(22px,3vw,32px)}
+body:has(.tradeCard) .roomBreadcrumb{margin-bottom:4px}
+.tradeCard{max-width:820px;margin:12px auto;padding:clamp(12px,2vw,24px)}
+.tradeHeading,.tradeTools,.tradeForm,.tradeTray{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:12px}
+.tradeHeading{justify-content:space-between;border-bottom:1px solid #dae5e8;padding-bottom:12px}
+.tradeHeading h2{font-size:clamp(26px,4vw,36px);margin:0;letter-spacing:.5px}
+.tradeHeading strong{font-size:clamp(17px,2vw,21px);color:#196058}
+.tradeLayout{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;margin:14px auto}
+.tradeBoard{flex:1 1 338px;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:10px}
+.tradePile{border-radius:14px;background:#eaf4fb;padding:12px 7px;text-align:center;color:#245681}
+.tradePile+.tradePile{background:#fff3dd;color:#835118}
+.tradeBits{display:flex;justify-content:center;gap:5px;flex-wrap:wrap;margin-top:12px}
+.tradePile button{position:relative;border-radius:7px;box-shadow:0 3px #bf822f;min-height:0;min-width:0;padding:0;margin:0;height:37px;width:37px;background:#ffca66;border:1px solid #ce8b24}
+.tradePile button.tenRod{height:100px;width:28px;background:repeating-linear-gradient(#67b5dc 0 9px,#e6f6ff 9px 10px);border:1px solid #3289b7;box-shadow:0 3px #2c739f}
+.tradePile button:disabled{opacity:1;cursor:default}
+.tradePile button.taken{background:transparent;box-shadow:none;opacity:.5;border:1px dashed currentColor}
+.tradePile button.taken:after{content:'×';position:absolute;inset:0;display:grid;place-items:center;color:#594f49;font-size:20px}
+.tradePile button:enabled{outline:2px solid #136a5b;outline-offset:1px}
+.tradeTray{grid-column:1/-1;color:#40586b;font-size:15px;font-weight:bold}
+.tradeColumn .exchangeSum{font-size:30px;font-weight:bold;line-height:1.25;margin:auto}
+.tradeColumn .exchangeSum td{min-width:48px}
+.tradeColumn .exchangeSum th{font-size:15px;color:#416082}
+.tradeColumn del{opacity:.52;font-size:20px;margin-right:4px}
+.tradeColumn strong{color:#187362}
+.tradeColumn tr:last-child{border-top:2px solid}
+.tradeTools button,.tradeForm button{min-height:48px;margin:0}
+.tradeHelp{background:#e8f4ef;border:1px solid #85b7ac;border-radius:16px;color:#236457;font-size:16px;padding:10px 18px;font-weight:700}
+.tradeForm label{font-weight:bold}
+.tradeForm input{width:95px!important;display:inline-block;margin:0 0 0 10px;padding:8px;text-align:center;font-size:22px;min-height:50px}
+.tradeFeedback{color:#165b55;text-align:center;font-size:18px;font-weight:700;margin:14px 0}
+@media(max-width:680px){
+  .studioChoices{grid-template-columns:1fr 1fr}
+  .studioChoices .childChoice:first-child{grid-column:1/-1}
+  .studioChoices .childChoice{min-height:115px;padding:14px 8px}
+  .studioStage{padding:10px 7px}
+  .studioSettings,.studioBanner .coachViewTabs{margin:auto}
+  .studioStage .coachTransport button{font-size:14px;padding:8px 10px}
+  .studioSettings summary{font-size:14px}
+  .studioStage .coachKeyboard .blackKey{font-size:10px}
+  .tradeBoard{flex-basis:100%}
+  .tradeColumn .exchangeSum{font-size:23px}
+  .tradeColumn .exchangeSum td{min-width:42px}
+  .tradeLayout{gap:7px;margin:8px auto}
+  .tradeHeading{justify-content:center;gap:4px;text-align:center}
+  .tradePile button{width:29px;height:31px}
+  .tradePile button.tenRod{width:23px}
+  .tradeTools{gap:4px}
+  .tradeTools button{padding:9px 12px;font-size:15px}
+  .tradeFeedback{font-size:16px;margin:9px 0}
+}
+
+.studioStage .coachKeyboard .expectedLeft{background:#ffbf95;color:#482518;box-shadow:inset 0 -7px #c46c38}
+.studioStage .coachKeyboard .tryAnotherKey{outline:3px dashed #b44f2d;outline-offset:-5px}
+.studioStage .coachKeyboard .pressed{background:#58ba9b;color:#082e27;transform:translateY(3px)}
+
+.tradeColumn del{display:block;font-size:17px;margin:0;text-decoration-thickness:2px}
+.tradeColumn strong{display:block}
+.miniLesson{border:1px solid #cddce6;border-radius:22px;background:linear-gradient(112deg,#eef8fe,#fbfaff);padding:18px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:15px}
+.miniLesson strong,.miniLesson small{display:block;text-align:left}
+.miniLesson strong{font-size:21px;color:#234662}
+.miniLesson small{font-size:15px;color:#426378}
+.miniLesson button{margin-left:auto}
+.lessonNotes{height:60px;display:flex;align-items:flex-end;gap:3px}
+.lessonNotes span{background:#d1e8fc;color:#16486b;padding:3px 4px;font-size:14px;font-weight:bold;border-radius:6px;transform:translateY(calc(-7px * var(--pitch)))}
+.lessonNotes span:nth-child(4),.lessonNotes span:nth-child(5){background:#ffc672;color:#663a04}
+.studioStage button[hidden],.studioStage [hidden],.spellCard [hidden]{display:none!important}
+.coachPulse{display:flex;justify-content:center;gap:7px;margin:0 auto 6px}
+.coachPulse span{display:inline-grid;place-items:center;min-width:28px;min-height:28px;border-radius:30px;font-weight:bold;background:#e6edf2;color:#385264;font-size:14px}
+.coachPulse span.pulseOn{background:#ffc860;color:#293d56;box-shadow:0 0 0 2px #a56317}
+.wordStrip{display:flex;gap:6px;align-items:center;justify-content:space-between}
+.spellStudio{background:#fff;text-align:center;border-top:0;box-shadow:0 8px 26px #33476b12}
+.spellStudio .wordStrip strong{font-size:17px;margin:0}
+.wordStrip small{font-size:15px;font-weight:bold;color:#494577;padding:6px 12px;border-radius:18px;background:#eeeaff}
+.wordTrack{height:8px;background:#eaf1f3;border-radius:50px;margin:14px 0}
+.wordTrack div{height:100%;border-radius:50px;background:#2c8877}
+.spellCard .spellSample{font-size:clamp(28px,5vw,47px);overflow-wrap:anywhere;letter-spacing:1px;background:#f4f8fc;padding:20px;border-radius:14px;margin:12px auto 20px}
+.spellStudio input{text-align:center;background:#f7fbff;letter-spacing:1px;margin:6px auto 12px}
+.spellStudio .spellTiles{justify-content:center}
+.spellStudio .wordFix{display:block;font-size:28px;font-weight:bold;letter-spacing:1px;margin:0 auto 4px;color:#183958;overflow-wrap:anywhere}
+.spellStudio .wordFix mark{border-radius:6px}
+.spellStudio [role=status]{background:#fff8e4;color:#68441d;padding:12px;border-radius:16px;margin:8px auto;font-size:18px}
+.spellStudio [role=status].fixedWord{background:#e5f8ee;color:#16573f;font-weight:bold}
+.tileDrawer{margin:12px auto 0}
+.tileDrawer summary{padding:10px;font-weight:bold;color:#335e72;cursor:pointer}
+@media(max-width:620px){
+ .miniLesson{justify-content:center;text-align:center;gap:8px}
+ .miniLesson strong,.miniLesson small{text-align:center}
+ .miniLesson button{margin:5px auto}
+}
+
+@media(min-width:850px){
+ .tradeBoard{grid-template-columns:1fr 1.18fr}
+ .tradeBits{gap:9px}
+ .tradePile button{height:44px;width:44px}
+ .tradePile button.tenRod{width:34px}
+}
+.tradePile+.tradePile .tradeBits{max-width:256px;margin-inline:auto}
+@media(min-width:681px) and (max-width:849px){.tradePile+.tradePile .tradeBits{max-width:205px}}
+@media(max-width:680px){
+ .tradeBoard{grid-template-columns:1fr 1.5fr;gap:6px}
+ .tradePile button.tenRod{height:76px;width:24px;background-size:auto 7.6px;background-image:linear-gradient(#67b5dc 0 6.6px,#e6f6ff 6.6px)}
+ .tradePile button.tenRod.taken{background:none}
+ .tradePile button.oneCube{height:34px;width:34px}
+ .tradePile+.tradePile .tradeBits{max-width:190px}
+}
+
+.studioStage .coachScore.scorePaper.lineFocus>svg{width:100%;margin:auto}
+.studioStage .coachScore.lineFocus{max-width:760px;margin:auto}
+.studioStage .coachPageView:has(.lineFocus){padding:4px 6px}
+.studioStage .coachPageView:has(.lineFocus)>.smallNote{margin:6px auto;font-size:13px}
+.studioStage .sheetPageNav{margin:1px auto;padding:2px;gap:4px}
+.studioStage .sheetPageNav button{min-height:44px}
+.takeScores{display:flex;flex-wrap:wrap;gap:12px;margin:12px auto}
+.takeScores .studyResult{flex:1 1 235px;margin:0}
+
+@media(min-width:740px) and (max-height:850px){
+ body:has(.sheetStudio) .roomBreadcrumb{margin:0 auto 2px;min-height:28px}
+ body:has(.sheetStudio) .pageHeading h1{font-size:23px}
+ body:has(.sheetStudio) .pageHeading{margin:0 0 6px}
+ .sheetStudio .studioBanner{margin:0 auto 8px}
+ .sheetStudio .studioStage{padding:9px}
+ .sheetStudio .coachScore.scorePaper.lineFocus>svg{max-height:clamp(150px,28vh,245px)}
+ .sheetStudio .coachScore.scorePaper.lineFocus{margin:auto}
+ .sheetStudio .coachPageView:has(.lineFocus)>.smallNote{margin:1px auto;font-size:12px}
+ .sheetStudio .studioStage .coachKeyboard{height:104px}
+}
+@media(max-width:600px){
+ body:has(.tradeCard) .pageHeading>span:first-child{display:none}
+ body:has(.tradeCard) .pageHeading h1{font-size:20px}
+ .tradeHeading strong{width:100%}
+ .tradeHeading{padding-bottom:7px}
+}
+
+.tradeReview{text-align:center}
+.solvedSums{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:10px;margin:15px auto 24px}
+.solvedSums>div{background:#e2f2eb;color:#184d4a;border-radius:16px;padding:20px 10px}
+.solvedSums strong,.solvedSums small{display:block;font-size:21px}
+.solvedSums small{margin-top:5px;font-size:15px}
+.tradeReview>details{margin-top:18px;text-align:left}
+
+.wordWorkshop .letterTile.wordCorrect{position:relative;background:#d6f1e7;border:2px solid #28775f;color:#124c42}
+.wordWorkshop .letterTile.wordCorrect:after{content:'★';position:absolute;top:-16px;right:-6px;color:#ac6100;background:#ffecad;font-size:18px;border-radius:20px;padding:3px 7px}
+.wordWorkshop .letterTile.needsRepair{background:#fff8e9;outline:2px dashed #aa6825}
+.wordWorkshop [hidden],.practiceAssign [hidden]{display:none!important}
+.wordWorkshop [role=status]{font-size:18px;font-weight:bold;color:#24506b}
+.practiceAssign>label{display:flex;align-items:center;gap:12px;min-height:50px;cursor:pointer;font-size:18px;font-weight:bold}
+.practiceAssign>label input[type=checkbox]{width:25px;height:25px;accent-color:#196655}
+.spellStudio>.spellTiles{margin:4px auto 10px}
+.spellStudio>strong{display:block;margin:6px auto 0}
