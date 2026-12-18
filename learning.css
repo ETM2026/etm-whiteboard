@@ -375,3 +375,60 @@ body:has(.tradeCard) .roomBreadcrumb{margin-bottom:4px}
 .practiceAssign>label input[type=checkbox]{width:25px;height:25px;accent-color:#196655}
 .spellStudio>.spellTiles{margin:4px auto 10px}
 .spellStudio>strong{display:block;margin:6px auto 0}
+
+/* The first move is always in the same position, including on a phone. */
+.learningV2 .mathNextCard {
+  display:flex;align-items:center;text-align:left;gap:16px;width:100%;min-height:84px;
+  padding:15px 20px;margin:12px 0 16px;border:1px solid #10574f;border-radius:20px;
+  background:#155f59;color:#fff;box-shadow:0 3px 0 #103f39;line-height:1.24;
+  cursor:pointer;touch-action:manipulation;
+}
+.mathNextCard strong,.mathNextCard small{display:block;color:inherit;overflow-wrap:anywhere}
+.mathNextCard strong{font-size:clamp(20px,3vw,26px)}
+.mathNextCard small{font-size:15px;margin-top:3px;color:#dcf6ec}
+.mathNextCard small:empty{display:none}
+.mathNextIcon,.mathPlay{width:48px;height:48px;display:grid;place-items:center;flex-shrink:0;
+  background:#fff6da;color:#155f59;border-radius:50%;font-size:28px}
+.mathPlay{margin-left:auto;background:#ccf2d9;font-size:20px}
+.mathNextCard:focus-visible,.littleMath button:focus-visible{outline:4px solid #ecaa24;outline-offset:3px}
+.mathNextCard:active{transform:translateY(2px);box-shadow:none}
+.learningV2 .mathCue,.ttPracticeCard .mathCue{font-size:16px;font-weight:700;color:#215c55;text-align:center}
+.learningV2 .littleMath .lMode,.littleMath .lAnswerLetter{display:none}
+.learningV2 .littleMath .lAnswers{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.learningV2 .littleMath .lAnswers .lAnswer{grid-column:auto;min-height:72px;justify-content:center;align-items:center;font-size:30px;padding:8px;overflow-wrap:anywhere}
+.learningV2 .littleMath .lMathPrompt{margin:8px 0;gap:6px;flex-direction:column}
+.learningV2 .littleMath .lQuestionTitle{margin:6px 0!important}
+.learningV2 .mathVisual.count .mathCounter.counted{outline:3px solid #1c7663;background:#ccf3dc}
+.learningV2 .lFeedback.shown{scroll-margin-bottom:115px}
+.learningV2 .lFeedback button,.learningV2 .autoMath,.mathSummary summary,.ttQuestionTools button{min-height:46px}
+.learningV2 .autoMath[aria-pressed=true]{background:#dcf3e8;border-color:#76b59f}
+.mathSummary{padding:20px 24px;margin:16px auto 24px;border:1px solid #c1ded5;border-radius:20px;background:#f4faf7;text-align:left;color:#1b3c44}
+.mathSummary h2{margin:0 0 12px;font-size:clamp(20px,3vw,26px)}
+.mathSummary h3{margin:18px 0 6px;font-size:18px;color:#155f59}
+.mathSummary summary{padding:14px 0 0;cursor:pointer}
+.mathEvidence{display:grid;gap:4px;padding:12px 0;border-bottom:1px solid #cee2db;line-height:1.4;overflow-wrap:anywhere}
+.mathEvidence span,.mathEvidence small{font-size:15px}
+@media(max-width:540px){
+ .learningV2 .playHeading{flex-wrap:wrap;justify-content:flex-start}
+ .learningV2 .playHeading h2{width:100%;margin:2px 0}
+ .learningV2 .playHeading button{margin:0;min-height:44px;font-size:14px;padding:8px 10px}
+ .learningV2 .mathNextCard{padding:12px;gap:10px}
+ .mathNextIcon,.mathPlay{width:42px;height:42px}
+ .learningV2 .mathSummary{padding:16px}
+ .learningV2 .lFeedback.shown{padding:14px}
+ .learningV2 .littleMath .lAnswers{gap:6px}
+ .learningV2 .littleMath .lAnswers .lAnswer{font-size:24px;padding:5px}
+ .learningV2 .littleMath .mathVisual.count .mathCounter{min-width:50px;min-height:52px;font-size:32px}
+ .learningV2 .lQuestion:has(.lMathPrompt) .lAnswer{align-items:center;justify-content:center}
+ .learningV2 .lColumnSum{max-width:100%;overflow-x:auto}
+}
+.learningV2 .littleFinish{text-align:center;background:#e6f4ec;padding:24px;border-radius:20px}
+.learningV2 .littleFinish button{display:block;width:min(100%,360px);margin:14px auto;min-height:64px;font-size:21px}
+.learningV2 .boatCount{min-height:54px;min-width:54px;padding:5px;background:#eff6fc;border:2px solid #b0cddd;border-radius:14px;font-size:30px}
+.learningV2 .boatCount.counted{background:#c9eed8;border-color:#1a705c}
+
+/* Keep the first action and alternate activity controls ahead of secondary links. */
+.playHeading{flex-wrap:wrap}
+.playHeading>h2{flex:1 0 100%;margin-bottom:0}
+.roomQuick button,.playHeading button{min-height:44px}
+.simpleNotice{pointer-events:none}

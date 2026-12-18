@@ -35,6 +35,7 @@ async function syncApply(r){var v=r.value,name=r.owner;if(r.collection==='pieces
  if(r.collection==='learning'){var state=ETM_CORE.fresh();state.profiles[name]=v;if(!ETM_CORE.validateState(state))throw Error('Invalid learning data.');const localPaper=learningState.profiles[name]?.familyPaper;
  if(learningState.profiles[name]?.copybook)v={...v,copybook:{...learningState.profiles[name].copybook,...v.copybook}};if(localPaper)v={...v,familyPaper:ETM_CORE.mergePaper(localPaper,v.familyPaper)};
  syncSaveLearning({...learningState,profiles:{...learningState.profiles,[name]:v}});
+ if(name===learningName())club.querySelector('.mathNextCard')?.refresh?.();
  if(v.familyPaper)window.ETMFriends?.refreshPaper?.(name,v.familyPaper)}
  if(r.collection==='study'){syncSaveLearning({...learningState,piano:{...learningState.piano,[name]:ETM_STUDY.profile(v)}})}
  if(r.collection==='preferences'&&r.owner===learningName()){syncSaveLearning({...learningState,preferences:v})}

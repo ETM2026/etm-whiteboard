@@ -94,7 +94,7 @@ window.ETMTables = (function () {
     if (!ttActor()) return;
     const title=labels[op]+' tables',a=learningPage(title,'tables',learningMath);
     tabs(a,op);
-    tableBook(a,op);
+
     const settings=profileSettings(learningName());
     const saved=chosen ?? settings['step_'+op];
     const step=Number.isInteger(saved)&&saved>=0&&saved<=12?saved:(learningName()==='Matthew'?1:2);
@@ -118,6 +118,7 @@ window.ETMTables = (function () {
     btn('Practise five facts',()=>practice(op,step),actions,'primaryButton');
     btn('Race on this screen',()=>localRace(op,step),actions,'quietButton');
     btn('Race a friend online',()=>window.ETMFriends.rally(op,step),actions,'quietButton');
+    tableBook(a,op);
   }
   function queue(op,step){
     return ETM_CORE.shuffle(Array.from({length:13},(_,n)=>fact(op,step,n))).slice(0,5);
@@ -127,13 +128,16 @@ window.ETMTables = (function () {
     for(const e of learningProfile().events)if(e.unit===unit&&e.id.startsWith(unit+':'))history.set(e.id.slice(unit.length+1),e);
     return history;
   }
-  function practice(op,step){
+  function practice(op,step,path){
     const actor=accessSession,unit='tables-'+op,history=tableHistory(op);
     const pool=ETM_CORE.shuffle(Array.from({length:13},(_,i)=>fact(op,step,i)));
-    const tricky=pool.filter(q=>{const e=history.get(q.label);return e&&(!e.correct||e.helped)});
-    const unseen=pool.filter(q=>!history.has(q.label));
-    const qs=[...new Set([...tricky.slice(0,2),...unseen,...pool])].slice(0,5);
-    let index=0,good=0;
+    const resumed=path?mathMiniLoad(path,items=>ETMPlan.restoreFixed(op,step,items)):null;
+    const qs=resumed?.questions||ETMPlan.fixed(op,step,pool,history),id=resumed?.id||crypto.randomUUID();
+    let index=resumed?.index||0,good=resumed?.previous.filter(e=>e&&ETMPlan.ok(e)).length||0;
+    function save(advance=0,assisted=false,retry=false){
+      mathMiniSave('fixed',{op,step},index+advance,5,id,mathMiniRecipes(qs,q=>q.trace.fact),assisted,retry);
+    }
+    save(0,resumed?.assisted,resumed?.retry);
     function question(){
       if(actor!==accessSession)return;
       const a=learningPage(labels[op]+' practice','tables',()=>homeTable(op,step));
@@ -145,29 +149,33 @@ window.ETMTables = (function () {
       const q=qs[index],card=node('section',undefined,a,'numberStudio');
       node('small','Fact '+(index+1)+' of '+qs.length,card);
       node('h2',q.label+' = ?',card,'lQuestionTitle');
+      if(ETMPlan.reason(q.trace))node('p',ETMPlan.reason(q.trace),card,'mathCue');
       const hint=node('div',undefined,card);
       const row=node('div',undefined,card,'numberAnswers'),status=node('p','',card,'discoveryFeedback');
-      status.setAttribute('role','status');let attempts=0,helped=false,finished=false;
+      status.setAttribute('role','status');let attempts=resumed?.index===index&&resumed.retry?1:0,helped=false,finished=false;
+      if(resumed?.index===index&&(resumed.assisted||resumed.retry))picture();
+      if(attempts)status.textContent='Use the counters and try this one again.';
       function picture(){helped=true;if(!hint.children.length)dots(q,hint)}
-      const help=btn('Show counters',picture,card,'quietButton');
+      const help=btn('Show counters',()=>{if(!a.isConnected||actor!==accessSession||finished)return;picture();save(0,true,!!attempts)},card,'quietButton');
+      const auto=mathAutoButton(card,true);
       options(q).forEach(n=>{
         const b=btn(String(n),()=>{
-          if(finished||actor!==accessSession)return;
+          if(finished||actor!==accessSession||!a.isConnected)return;
           const right=n===q.answer;
           if(!attempts){
             if(right&&!helped)good++;
-            ETM_CORE.record(learningProfile(),{eventId:crypto.randomUUID(),id:unit+':'+q.label,unit,level:0,correct:right,helped,at:Date.now()});
-            if(!pl.guest)learningStore();
+            ETM_CORE.record(learningProfile(),{eventId:id+':'+index,id:unit+':'+q.label,unit,level:0,correct:right,helped,at:Date.now(),...q.trace});
+
           }
           attempts++;
-          if(!right&&attempts===1){b.disabled=true;picture();status.textContent=op==='sub'?'Count the counters that are left. Try again.':'Count the two colours together. Try again.';return}
-          finished=true;for(const child of row.children)child.disabled=true;
+          if(!right&&attempts===1){b.disabled=true;picture();save(0,true,true);status.textContent=op==='sub'?'Count the counters that are left. Try again.':'Count the two colours together. Try again.';return}
+          finished=true;save(1);for(const child of row.children)child.disabled=true;
           help.hidden=true;status.textContent=(right?'You’ve got it! ':'Look at the counters. ')+q.label+' = '+q.answer+'.';
           if(!right)picture();
           let advanced=false;
           const advance=()=>{if(advanced||!a.isConnected||actor!==accessSession)return;advanced=true;index++;question()};
           btn(index===qs.length-1?'See my result':'Next fact →',advance,card,'primaryButton');
-          if(right&&attempts===1&&index<qs.length-1)activityTimers.push(setTimeout(advance,1450));
+          if(right&&!helped&&attempts===1&&index<qs.length-1&&auto())activityTimers.push(setTimeout(()=>{if(auto())advance()},1450));
         },row,'lPill');
       });
     }
@@ -177,7 +185,12 @@ window.ETMTables = (function () {
     const actor=accessSession,a=learningPage('Number rally','tables',()=>homeTable(op,step));
     const players=['Player 1','Player 2'].map((name,i)=>({name,score:0,table:learningSelect(a,name+'’s table',Array.from({length:13},(_,n)=>[n,signs[op]+' '+n]),step)}));
     btn('Start rally',()=>{
-      const rounds=players.map(p=>queue(op,+p.table.value));let turn=0;
+      const rounds=players.map(p=>queue(op,+p.table.value));
+      if(players[0].table.value===players[1].table.value){
+        const used=new Set(rounds[0].map(q=>q.label));
+        rounds[1]=ETM_CORE.shuffle(Array.from({length:13},(_,n)=>fact(op,+players[1].table.value,n)).filter(q=>!used.has(q.label))).slice(0,5);
+      }
+      let turn=0;
       function pass(){
         if(actor!==accessSession)return;
         const card=learningPage('Number rally','tables',()=>homeTable(op,step));
@@ -198,5 +211,5 @@ window.ETMTables = (function () {
       }pass();
     },a,'primaryButton');
   }
-  return {bookRow,tableBook,drawCounters:dots,tabs,fact,options,queue,home:homeTable,labels,signs};
+  return {practice,bookRow,tableBook,drawCounters:dots,tabs,fact,options,queue,home:homeTable,labels,signs};
 })();

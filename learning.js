@@ -17,48 +17,41 @@ function learningSpeak(text,lang){if(window.speechSynthesis&&typeof SpeechSynthe
 function learningPage(title,key,back){if(typeof tutorRefreshIdentity==='function')tutorRefreshIdentity();stopCoach();if(window.speechSynthesis)window.speechSynthesis.cancel();setRoom(key||'learn',title,back||home);var a=shell(title,'');a.classList.add('learningV2');if(typeof pl!=='undefined'&&pl&&!pl.guest)window.etmMotif?.(club.querySelector('.pageHeading h1'),pl.n);return a}
 function learningCard(parent,icon,title,copy,fn,tint){var b=btn('',fn,parent,'lCard '+(tint||''));node('span',icon,b,'lCardIcon');var c=node('span',undefined,b,'lCardCopy');node('strong',title,c);node('small',copy,c);node('span','↗',b,'lCardArrow');return b}
 function learningSelect(a,label,options,value){var l=node('label',undefined,a,'lField');node('span',label,l);var select=node('select',undefined,l);options.forEach(function(x){var o=node('option',x[1],select);o.value=x[0]});select.value=String(value===undefined?options[0][0]:value);return select}
-function mathsRecommendation(p,name){
- const kinds=name==='Matthew'?['count','bonds']:name==='Tommy'?['bonds','groups','exchange','balance','fractions']:['exchange','groups','fractions','balance','bonds'];
- const today=new Date().toDateString();
- const history=k=>p.events.filter(e=>e.unit==='discovery:'+k).sort((a,b)=>b.at-a.at);
- for(const k of kinds){
-   const rows=history(k),last=rows[0];
-   if(last&&new Date(last.at).toDateString()!==today&&rows.filter(e=>new Date(e.at).toDateString()===new Date(last.at).toDateString()).some(e=>e.helped||!e.correct))
-     return {kind:k,reason:'There was a tricky step last time. Try a fresh question on your own.'};
- }
- const fresh=kinds.find(k=>!history(k).length);
- return {kind:fresh||ETM_DISCOVERY.choose(p,name),reason:fresh?'A skill to try for the first time.':'Chosen from your practice and skills due for another turn.'};
-}
 function learningHome(){
  stopCoach();mathsBoardView=false;closePrivate();var name=learningName(),p=learningProfile(),a=learningPage('Let’s discover something.','home');club.querySelector('.roomBreadcrumb').hidden=true;
  var heading=club.querySelector('.pageHeading h1');if(heading)heading.textContent='Hello, '+(pl&&pl.guest?name.replace(/^Guest · /,''):name)+'.';
  const child=!(pl&&pl.guest)&&['Emily','Tommy','Matthew'].includes(name);
  if(child){
-   window.etmMotif?.(heading,name);const prompt=node('div',undefined,a,'playHeading');
-   node('h2','What shall we play?',prompt);
+   window.etmMotif?.(heading,name);
+   mathHomeCard(a,p,name);
+   const prompt=node('div',undefined,a,'playHeading');
+   node('h2',name==='Matthew'?'Pick a picture':'Or choose an activity',prompt);
    const recent=name==='Emily'?window.ETMStudio?.current():null;
-   const nextMath=mathsRecommendation(p,name); const pairs=()=>launch('memory',{});
+   const wordBookmark=name==='Tommy'&&typeof readingBookmark==='function'?readingBookmark():null;
+   const nextMath=mathNext(p,name); const pairs=()=>launch('memory',{});
    const choices=name==='Matthew'?[
      ['🔎','Find a picture',()=>launch('detective')],['✏️','Draw a wish',async()=>{const actor=accessSession;await santaRoom();if(actor===accessSession&&santaView?.record&&santaView.container.isConnected)santaDrawing({title:'',kind:'draw',icon:'gift',note:'',url:'',photo:''},null)}],['🃏','Match the pairs',pairs]
    ]:name==='Tommy'?[
-     ['📖','Read a word',()=>launch('read')],['🃏','Match the pairs',pairs],['🏁','Play with a friend',()=>window.ETMFriends.open()]
+     ['📖',wordBookmark?.completed?'Continue reading':'Read a word',()=>launch('read')],['🃏','Match the pairs',pairs],['🏁','Play with a friend',()=>window.ETMFriends.open()]
    ]:[
-     ['🎹',recent?(recent.assigned?'Play ':'Continue ')+recent.piece.title:'My piano',recent?()=>window.ETMStudio.resume(recent):learningMusic],['🔢',ETM_DISCOVERY.skills[nextMath.kind].title,()=>discoveryStart(nextMath.kind,'challenge')],['🏁','Race a friend',()=>window.ETMFriends.rally('add',2)]
+     ['🎹',recent?(recent.assigned?'Play ':'Continue ')+recent.piece.title:'My piano',recent?()=>window.ETMStudio.resume(recent):learningMusic],['🔢','Choose maths',learningMath],['🏁','Race a friend',()=>window.ETMFriends.rally('add',2)]
    ];
-   if(name==='Matthew'&&profileSettings(name).spokenChoices!==false&&window.speechSynthesis)learningSpeak('Pick a picture. Find something, draw a wish, or match the cards.');
+   if(name==='Matthew'&&profileSettings(name).spokenChoices!==false&&window.speechSynthesis)learningSpeak(nextMath.title+'. Or pick a picture.');
    if(name==='Matthew'&&window.speechSynthesis){const sound=btn(profileSettings(name).spokenChoices===false?'Turn spoken welcome on':'Mute spoken welcome',()=>{const enabled=profileSettings(name).spokenChoices===false;setProfileSettings(name,{spokenChoices:enabled});if(!enabled)window.speechSynthesis.cancel();sound.textContent=enabled?'Mute spoken welcome':'Turn spoken welcome on'},prompt,'quietButton')}
-   btn('🔊 Hear my choices',()=>learningSpeak(choices.map(c=>c[1]).join('. ')),prompt,'quietButton');
+   btn('🔊 Hear my choices',()=>learningSpeak([mathNext(learningProfile(),name).title,...choices.map(c=>c[1])].join('. ')),prompt,'quietButton');
    const play=node('div',undefined,a,name==='Emily'?'childChoices studioChoices':'childChoices');
    for(const [symbol,label,action] of choices){
      const card=btn('',action,play,'childChoice');const art=node('span',symbol,card,'choiceArt');art.setAttribute('aria-hidden','true');paintRoomIcon(art,symbol);node('strong',label,card);
      if(symbol==='🎹' && recent) node('small',window.ETMStudio.description(recent.piece,recent.options),card);
+     if(symbol==='📖' && wordBookmark?.completed)node('small','Word '+(wordBookmark.completed+1)+' of 5',card);
    }
    const quick=node('div',undefined,a,'roomQuick');
    if(name==='Emily'){
      btn('My spellings',()=>spellingRoom(),quick,'lPill');
      btn('My pieces',()=>sheetRoom(),quick,'lPill');
    }
-   btn('All activities →',learningAllActivities,quick,'primaryButton');
+   btn('All activities →',learningAllActivities,quick,'quietButton');
+   if(name!=='Matthew')btn('🌱 My progress',()=>learningProgress(),quick,'quietButton');
  }
  if(typeof familyActor==='function'&&familyActor())btn(child?'Maths with Dad':'Maths together',()=>window.ETMFriends.together(),a,'primaryButton duoHome');
  var wishes=btn('',function(){santaRoom()},a,'wishShortcut');node('span','✉',wishes,'wishStamp');node('strong','Santa’s List',wishes);node('span','Open my wishes →',wishes,'wishAction');
@@ -122,18 +115,31 @@ function learningStartUnit(u,level,today){var p=learningProfile(),qs=ETM_CORE.qu
 function learningMathAdventure(today){var units=['add','sub','times','fractions'].map(function(t){return {id:'math-'+t,topic:t,order:['add','sub','times','fractions'].indexOf(t)}}),choice=ETM_CORE.pickUnit(learningProfile(),null,units),topic=choice.topic,a=learningPage('A little number discovery','maths',learningMath),copy={add:'Combine matching tens and units. Exchange ten ones for a ten when needed.',sub:'Take away matching places. You can exchange a ten for ten ones.',times:'Make equal groups. Count how many groups and how many in each.',fractions:'Find the whole, then divide it into equal parts.'};if(ETM_CORE.stage(learningProfile(),'math-'+topic)===0)copy={add:'Count small groups together.',sub:'Count, then take some away.',times:'Make equal groups and count them.',fractions:'Share a whole into equal halves.'};node('span','SHOW ME',a,'lEyebrow');node('h2',copy[topic],a,'lSectionTitle');learningModel(ETM_CORE.stage(learningProfile(),'math-'+topic)===0&&['add','sub'].includes(topic)?'counting':topic==='fractions'?'fractions':topic==='times'?'groups':'place',a);btn('Let me try three questions →',function(){learningStartMath(topic,today)},a,'primaryButton lPrimary');}
 function learningMathQuestion(topic,level,settings){
  if(!settings&&['add','sub','times','fractions'].includes(topic)){var core=ETM_CORE.math(level,topic);if(['add','sub'].includes(topic)&&profileSettings(learningName()).mathColumns){var parts=core.id.split(':');core.visual={mode:topic,a:+parts[3],b:+parts[4],visual:'columns'}}return core;}
- var mode=topic==='fractions'?'fraction':topic,range=settings?.range||[10,30,100][level],style=settings?.style||'plain',q=buildMathQuestion({range:range,style:style},mode),values=q.options.map(String);if((style==='column'||profileSettings(learningName()).mathColumns)&&['add','sub'].includes(q.mode)&&Number.isInteger(q.a)&&Number.isInteger(q.b))q.visual='columns';
+ var mode=topic==='fractions'?'fraction':topic,range=settings?.range||[10,30,100][level],style=settings?.style||'plain',q=buildMathQuestion({range:range,style:style,spec:settings?.spec,variant:settings?.variant},mode),values=q.options.map(String);if((style==='column'||profileSettings(learningName()).mathColumns)&&['add','sub'].includes(q.mode)&&Number.isInteger(q.a)&&Number.isInteger(q.b))q.visual='columns';
  return {id:'practice:'+q.id,label:q.label,options:values,correct:values.indexOf(String(q.answer)),explanation:q.hint,unit:'math-'+topic,subject:'maths',level:level,visual:q};
 }
-function learningStartMath(topic,today,settings){var p=learningProfile(),level=settings?settings.level:ETM_CORE.stage(p,'math-'+topic);learningSession={kind:today?'today-math':'math',unit:'math-'+topic,level:level,config:settings||null,questions:Array.from({length:3},function(){return learningMathQuestion(topic,level,settings)}),index:0,score:0,helped:false,answered:false};learningQuestion()}
+function learningStartMath(topic,today,settings){
+ const p=learningProfile(),level=settings&&!settings.auto?settings.level:ETMPlan.stage(p,topic);
+ const c=settings&&!settings.auto?settings:ETMPlan.config(topic,level,0,settings?.style,true);
+ const questions=c.style==='expert'?Array.from({length:3},()=>learningMathQuestion(topic,level,c)):ETMPlan.questions(topic,c);
+ learningSession={kind:today?'today-math':'math',unit:'math-'+topic,level,config:c,questions,index:0,score:0,helped:false,answered:false,actor:accessSession,round:crypto.randomUUID()};
+ mathSaveRound(learningSession);learningQuestion();
+}
 
 function learningColumnVisual(q,parent){
  var count=Math.max(2,String(q.mode==='add'?q.a+q.b:q.a).length),box=node('div',undefined,parent,'lColumnSum'),table=node('div',undefined,box,'lColumnGrid');table.style.gridTemplateColumns='24px repeat('+count+',minmax(26px,1fr))';table.setAttribute('role','group');table.setAttribute('aria-label','Column '+(q.mode==='sub'?'subtraction':'addition')+' working');var headings=['Units','Tens','Hundreds','Thousands','Ten thousands','Hundred thousands'];node('span','',table);for(var i=count-1;i>=0;i--)node('small',headings[i]||'Place',table);node('span','',table);for(var i=count-1;i>=0;i--){var carry=node('input',undefined,table,'lCarry');carry.type='text';carry.inputMode='numeric';carry.maxLength=2;carry.setAttribute('aria-label','Your carry or exchange in '+(headings[i]||'place'));carry.autocomplete='off';}
  [q.a,q.b].forEach(function(n,row){node('span',row?(q.mode==='sub'?'−':'+'):'',table,'lColumnOperator');var digits=String(n).padStart(count,' ');for(var i=0;i<count;i++)node('span',digits[i].trim(),table,'lColumnDigit')});node('span','',table);for(var i=0;i<count;i++)node('span','',table,'lColumnAnswer');node('small','Tens under tens. Units under units.',box,'lColumnCaption');return box;
 }
 function learningQuestion(){
- var s=learningSession;if(!s)return;if(s.index>=s.questions.length){learningComplete();return}var q=s.questions[s.index],a=learningPage('A little practice',q.subject),panel=node('div',undefined,a,'lQuestion');var top=node('div',undefined,panel,'lQuestionTop');node('span','QUESTION '+(s.index+1)+' OF '+s.questions.length,top,'lEyebrow');node('span','Built-in practice · '+ETM_DATA.levels[s.level],top,'lMode');
- var dots=node('div',undefined,panel,'lJourney');s.questions.forEach(function(_,i){node('span',i<s.index?'✓':'',dots,i===s.index?'active':'')});var prompt=node('div',undefined,panel,q.visual?.visual==='fraction'?'lMathPrompt lFractionPrompt':q.subject==='maths'?'lMathPrompt':'');node('h2',q.label,prompt,'lQuestionTitle');if(q.visual?.visual==='columns')learningColumnVisual(q.visual,prompt);else if(q.visual&&['count','fraction','clock','shape','money','place'].includes(q.visual.mode))mathVisual(q.visual,prompt,false);if(learningState.preferences&&learningState.preferences.readAloud)learningSpeak(q.label+'. '+q.options.join('. '));btn('🔊 Hear the question',function(){learningSpeak(q.label+'. '+q.options.join('. '))},panel,'lAudio quietButton');
+ var s=learningSession;if(!s||s.actor&&s.actor!==accessSession)return;if(s.index>=s.questions.length){learningComplete();return}var q=s.questions[s.index],a=learningPage('A little practice',q.subject,q.subject==='maths'?learningMath:home),panel=node('div',undefined,a,'lQuestion');var top=node('div',undefined,panel,'lQuestionTop');node('span','QUESTION '+(s.index+1)+' OF '+s.questions.length,top,'lEyebrow');node('span','Built-in practice · '+ETM_DATA.levels[s.level],top,'lMode');
+ var dots=node('div',undefined,panel,'lJourney');s.questions.forEach(function(_,i){node('span',i<s.index?'✓':'',dots,i===s.index?'active':'')});const maths=q.subject==='maths',little=maths&&learningName()==='Matthew'&&q.visual?.mode==='count';
+ if(little)panel.classList.add('littleMath');
+ if(maths&&ETMPlan.reason(q.trace))node('p',ETMPlan.reason(q.trace),panel,'mathCue');
+ var prompt=node('div',undefined,panel,q.visual?.visual==='fraction'?'lMathPrompt lFractionPrompt':q.subject==='maths'?'lMathPrompt':'');node('h2',q.label,prompt,'lQuestionTitle');if(q.visual?.visual==='columns')learningColumnVisual(q.visual,prompt);else if(q.visual&&['count','fraction','clock','shape','money','place'].includes(q.visual.mode))mathVisual(q.visual,prompt,q.visual.mode==='count');
+ const speech=q.label.replace(/ − /g,' minus ').replace(/ × /g,' times ').replace(/ ÷ /g,' divided by ').replace(/ = \?/g,'');
+ const speak=t=>{if(little&&profileSettings('Matthew').spokenChoices!==false)learningSpeak(t)};
+ if(little)speak(speech);else if(learningState.preferences?.readAloud)learningSpeak(speech+'. '+q.options.join('. '));
+ btn('🔊 Hear the question',()=>learningSpeak(speech+(little?'':'. '+q.options.join('. '))),panel,'lAudio quietButton');
  var mapAnswer;if(q.unit==='ireland'||q.unit==='australia')mapAnswer=regionalMap(q.unit,panel,{options:q.options,answer:function(name){var index=q.options.indexOf(name);if(!s.answered&&index>=0)buttons[index].click()}});
  var choices=node('div',undefined,panel,'lAnswers'),feedback=node('div',undefined,panel,'lFeedback');feedback.setAttribute('role','status');var buttons=[];
  function showHint(){
@@ -144,27 +150,33 @@ function learningQuestion(){
    if(['add','sub'].includes(topic)&&Number.isInteger(left)&&Number.isInteger(right)&&left>=0&&right>=0&&(topic==='add'||right<=left)&&left<=20&&right<=12){
      const start=topic==='sub'?left-right:left;
      window.ETMTables.drawCounters(window.ETMTables.fact(topic,right,start),feedback);
-     node('p',topic==='sub'?'Cross out '+right+'. How many are left?':'Put the two groups together. How many altogether?',feedback);
+     node('p',ETMPlan.hint(v)||(topic==='sub'?'Cross out '+right+'. How many are left?':'Count both groups together.'),feedback);
    }else{
      const unit=ETM_DATA.units.find(u=>u.id===q.unit);
      const hints={fraction:'Count all the equal parts. Now count just the coloured parts.',fractions:'Find the whole and count its equal parts.',add:'Start with the bigger number. Add the tens, then the units.',sub:'Start with the whole. Take away the tens, then the units.',times:'Make equal groups. Count each group once.',clock:'Look at the short hand first. Then count minutes with the long hand.',shape:'Trace the outline and count the corners.',money:'Start with the largest coin. Count on as you add each coin.',place:'Read each column from left to right.',count:'Touch each object once as you count.',bonds:'Count on from the part you already have.',divide:'Share one at a time into equal groups.'};
      const lesson=unit?.lesson[s.level];
-     node('p',hints[topic]||(lesson&&!String(lesson).toLowerCase().includes(String(q.options[q.correct]).toLowerCase())?lesson:'Look for the clue in the question. Which choice fits it?'),feedback);
+     node('p',ETMPlan.hint(v)||hints[topic]||(lesson&&!String(lesson).toLowerCase().includes(String(q.options[q.correct]).toLowerCase())?lesson:'Look for the clue in the question. Which choice fits it?'),feedback);
    }
  }
- let attempts=0;
+ function cue(){
+   if(!maths)return;
+   const line=feedback.querySelector('p')?.textContent;
+   if(line){speak(line);btn('🔊 Hear the clue',()=>learningSpeak(line),feedback,'quietButton')}
+   feedback.scrollIntoView({block:'nearest'});
+ }
+ let attempts=s.retry?1:0;
  q.options.forEach(function(option,i){
    const b=btn('',function(){
-     if(s.answered||b.disabled)return;
+     if(s.answered||b.disabled||!panel.isConnected||s!==learningSession||s.actor&&s.actor!==accessSession)return;
      const correct=i===q.correct;
      if(!attempts){
        if(correct&&!s.helped)s.independent=(s.independent||0)+1;
        if(s.helped||!correct)s.helpedCount=(s.helpedCount||0)+1;
-       ETM_CORE.record(learningProfile(),{eventId:crypto.randomUUID(),id:q.id,unit:q.unit,level:s.level,correct,helped:!!s.helped,at:Date.now()});
-       if(!pl.guest)learningStore();
+       ETM_CORE.record(learningProfile(),{eventId:s.round?s.round+':'+s.index:crypto.randomUUID(),id:q.id,unit:q.unit,level:s.level,correct,helped:!!s.helped,at:Date.now(),...q.trace});
+       if(!pl.guest&&(!maths||s.config?.style==='expert'))learningStore();
      }
      attempts++;
-     if(!correct&&attempts===1){s.helped=true;b.disabled=true;b.classList.add('isWrong');showHint();node('strong','Have another go.',feedback);return}
+     if(!correct&&attempts===1){s.helped=true;s.retry=true;s.wrong=i;b.disabled=true;b.classList.add('isWrong');showHint();node('strong','Try again.',feedback);cue();if(maths)mathSaveRound(s);return}
      s.answered=true;if(correct)s.score++;
      if(mapAnswer)mapAnswer(q.options[q.correct]);buttons.forEach(x=>x.disabled=true);
      b.classList.add(correct?'isCorrect':'isWrong');buttons[q.correct].classList.add('isCorrect');
@@ -172,21 +184,50 @@ function learningQuestion(){
      node('strong',correct?(attempts===1?'You’ve got it.':'You worked it out!'):'Let’s see how it works.',feedback);
      node('p',(correct?'':'The answer is '+q.options[q.correct]+'. ')+q.explanation,feedback);if(q.subject==='science')btn('🔊 Hear why',()=>learningSpeak(q.explanation),feedback,'quietButton');
      hint.hidden=true;
-     btn(s.index+1===s.questions.length?'See my adventure':'Next question →',()=>{s.index++;s.helped=false;s.answered=false;learningQuestion()},a,'primaryButton');
-   },choices,'lAnswer');node('span',String.fromCharCode(65+i),b,'lAnswerLetter');node('span',option,b);buttons.push(b);
+     if(little)speak((correct?'Yes! ':'The answer is '+q.options[q.correct]+'. ')+(s.index===2?'Tap finish.':'Tap next.'));
+     const final=s.index+1===s.questions.length;
+     function advance(){
+       if(!a.isConnected||learningSession!==s||s.actor&&s.actor!==accessSession||!s.answered)return;
+       s.index++;s.helped=false;s.answered=false;s.retry=false;delete s.wrong;learningQuestion()
+     }
+     const forward=btn(final?'See my adventure':'Next question →',advance,a,'primaryButton');
+     if(little)forward.setAttribute('aria-label',final?'Finish':'Next');
+     if(maths){
+       mathSaveRound(s,true);
+       feedback.scrollIntoView({block:'nearest'});
+       if(correct&&!s.helped&&attempts===1&&!final&&learningProfile().mathAuto?.on)
+         activityTimers.push(setTimeout(()=>{if(learningProfile().mathAuto?.on)advance()},1900));
+     }
+   },choices,'lAnswer');if(!little)node('span',String.fromCharCode(65+i),b,'lAnswerLetter');node('span',option,b);buttons.push(b);
  });
- const hint=btn('Help me think',()=>{if(!s.answered){s.helped=true;showHint()}},panel,'quietButton');
- if(q.subject==='maths'&&typeof tutorPad==='function')tutorPad(panel);node('p','Mistakes help us choose what to practise next.',a,'lReassurance');
+ const hint=btn('Help me think',()=>{if(!s.answered){s.helped=true;showHint();cue();if(maths)mathSaveRound(s)}},panel,'quietButton');
+ if(s.retry){buttons[s.wrong].disabled=true;buttons[s.wrong].classList.add('isWrong');showHint();node('strong','Try again.',feedback);cue()}
+ else if(maths&&s.helped){showHint();cue()}
+ if(maths&&!little){
+   if(typeof tutorPad==='function')tutorPad(panel);
+   mathAutoButton(panel,false);
+ }
+ if(!little)node('p',maths?'Try on your own first. You can always ask for a clue.':'Mistakes help us choose what to practise next.',a,'lReassurance');
 }
-function learningComplete(){var s=learningSession,a=learningPage('Look what you explored.','learn');var comparison=studyRecord(learningName(),{id:s.resultId||(s.resultId=crypto.randomUUID()),key:'practice:'+s.unit+':'+s.level+':'+JSON.stringify(s.config||{}),label:s.unit,good:s.independent||0,total:s.questions.length,detail:'Independent first answers · stage '+s.level});studyResult(a,'Independent first-try accuracy',s.independent||0,s.questions.length,comparison,(s.helpedCount||0)+' helped answers · '+s.score+' correct overall.');const unit=ETM_DATA.units.find(u=>u.id===s.unit),topic=s.unit.replace('math-','');
+function learningComplete(){var s=learningSession,a=learningPage('Look what you explored.','learn');var comparison=studyRecord(learningName(),{id:s.resultId||(s.resultId=crypto.randomUUID()),key:'practice:'+s.unit+':'+s.level+':'+JSON.stringify(s.config||{}),label:s.unit,good:s.independent||0,total:s.questions.length,detail:'Independent first answers · stage '+s.level});if(s.config&&s.unit==='math-count'&&learningName()==='Matthew'&&!pl.guest){
+   const line=(s.independent||0)+' of 3 on your own.';
+   const end=node('section',undefined,a,'littleFinish');
+   node('h2','You did it!',end);node('p',line,end);
+   btn('🏠 Back home',home,end,'primaryButton');
+   btn('▶ Play again',()=>learningStartMath(s.unit.slice(5),false,s.config),end,'quietButton');
+   if(profileSettings('Matthew').spokenChoices!==false)learningSpeak('You finished! '+line+' Tap the house or play again.');
+   learningSession=null;return;
+ }
+ studyResult(a,'Independent first-try accuracy',s.independent||0,s.questions.length,comparison,(s.helpedCount||0)+' with help or a retry · '+s.score+' correct overall.');const unit=ETM_DATA.units.find(u=>u.id===s.unit),topic=s.unit.replace('math-','');
  const names={add:'addition',sub:'subtraction',times:'equal groups',fractions:'fractions',mixed:'mixed sums',bonds:'number bonds',place:'place value'};
  const skill=unit?unit.title:names[topic]||topic;
  node('h2','You practised '+skill+'.',a,'lFinishTitle');
  node('p',s.independent===s.questions.length?'You solved every question on your first try.':'You solved '+(s.independent||0)+' on your own on the first try. A fresh round uses the same skill.',a,'lFinishCopy');
+ if(!unit&&s.config)mathFinishNote(a,s);
  btn('Try more '+skill,()=>unit?learningStartUnit(unit,s.level,false):learningStartMath(topic,false,s.config),a,'primaryButton');
  if(s.kind==='today'){btn('One little number adventure  →',function(){learningMathAdventure(true)},a,'primaryButton lPrimary');}else{node('p',s.kind==='today-math'?'Today’s adventure is complete. You can stop here or choose something you enjoy.':'That is a good place to finish, or explore another idea.',a,'lFinishCopy');btn('Back home',home,a,'primaryButton lPrimary');btn('See my progress',learningProgress,a,'quietButton')}learningSession=null;}
 function learningMath(){
- var a=learningPage('Maths','maths');node('h2','Make numbers make sense.',a,'lSectionTitle');node('p','See an idea, try it yourself, or practise together.',a,'lIntro');var grid=node('div',undefined,a,'lSubjectGrid');
+ var a=learningPage('Maths','maths',learningAllActivities);node('h2','Make numbers make sense.',a,'lSectionTitle');node('p','See an idea, try it yourself, or practise together.',a,'lIntro');var grid=node('div',undefined,a,'lSubjectGrid');
  learningCard(grid,'🔢','Learn & practise','One place for numbers, fractions, time and more',learningPracticeSetup,'peach');
  learningCard(grid,'±','Number tables','Addition, subtraction and times tables',ttHome,'mint');
  learningCard(grid,'🔎','Homework helper','Method hints and separate practice',learningHomework,'blue');
@@ -199,8 +240,15 @@ function learningPracticeSetup(){
  var a=learningPage('Learn & practise','maths',learningMath);node('p','Choose a skill. Try three questions, with help whenever you need it.',a,'lIntro');
  var topics=[['add','Addition'],['sub','Subtraction'],['mixed','Mixed sums'],['count','Counting'],['divide','Division'],['bonds','Number bonds'],['fractions','Fractions'],['clock','Time'],['money','Money'],['shape','Shapes'],['place','Place value']],topic=learningSelect(a,'Skill',topics,'add'),level=learningSelect(a,'Practice stage',[['auto','Choose for me']].concat(ETM_DATA.levels.map(function(t,i){return [i,t]})),'auto');
  var extras=node('details',undefined,a,'lDisclosure');node('summary','Number range & question style',extras);var range=learningSelect(extras,'Numbers',[[0,'Match my stage']].concat([5,10,20,30,50,100,1000].map(function(n){return [n,'To '+n]})),0),style=learningSelect(extras,'Question style',[['plain','Standard'],['column','Column sums'],['story','Word problems']],'plain');if(dadUnlocked()){var o=node('option','Expert: decimals and percentages',style);o.value='expert'}
+ function checkStyle(){
+   const arithmetic=['add','sub','mixed'].includes(topic.value);
+   style.disabled=!arithmetic;if(!arithmetic)style.value='plain';
+   for(const option of range.options)option.disabled=topic.value==='place'&&+option.value>0&&+option.value<20;
+   if(topic.value==='place'&&+range.value&&+range.value<20)range.value='20';
+ }
+ topic.onchange=checkStyle;checkStyle();
  var model=node('div',undefined,a);btn('Show me the idea',function(){model.replaceChildren();var t=topic.value;if(['money','shape','clock'].includes(t)){var q=buildMathQuestion({range:30,style:'plain'},t);mathVisual(q,model,false);node('p','A separate example. Look at the picture and describe what you notice.',model,'lSmall')}else learningModel(t==='fractions'?'fractions':t==='count'?'counting':t==='divide'?'groups':'place',model)},a,'quietButton');
- btn('Start three questions →',function(){var l=level.value==='auto'?ETM_CORE.stage(learningProfile(),'math-'+topic.value):+level.value,settings={level:+range.value?(+range.value<=10?0:+range.value<=30?1:2):l,range:+range.value||[10,30,100][l],style:style.value};learningStartMath(topic.value,false,settings)},a,'primaryButton lPrimary');
+ btn('Start three questions →',function(){var l=level.value==='auto'?ETMPlan.stage(learningProfile(),topic.value):+level.value,settings=ETMPlan.config(topic.value,+range.value?(+range.value<=10?0:+range.value<=30?1:2):l,+range.value,style.value,level.value==='auto'&&!+range.value);learningStartMath(topic.value,false,settings)},a,'primaryButton lPrimary');
  btn('Addition, subtraction & times tables →',ttHome,a,'quietButton');
 }
 function learningHomework(){
@@ -216,15 +264,16 @@ function learningHomework(){
 function learningProgress(name){
  var own=learningName();name=dadUnlocked()&&FAMILY.concat('Dad').includes(name)?name:own;var guest=!!(pl&&pl.guest),a=learningPage(guest?'This visit':name==='Dad'?'My progress':name+'’s progress','progress'),p=guest?learningProfile():ETM_CORE.profile(learningState,name);
  if(dadUnlocked()){var people=node('div',undefined,a,'lQuickLinks');FAMILY.concat('Dad').forEach(function(n){var b=btn(n,function(){learningProgress(n)},people,'quietButton');b.setAttribute('aria-pressed',n===name)})}
+ mathProgress(a,p,name);
  node('p','One place for your learning. Practice, game scores and AI reviews stay labelled separately.',a,'lIntro');
- if(dadUnlocked()&&FAMILY.includes(name)){const next=mathsRecommendation(p,name);node('p','Next maths · '+ETM_DISCOVERY.skills[next.kind].title+'. '+next.reason,a);for(const lang of ['en','ga']){const review=ETM_CORE.spellingBook(p,lang).review||[];if(review.length)node('p',(lang==='ga'?'Gaeilge':'English')+' · Still practising: '+(review.filter(r=>!r.ok).map(r=>r.word).join(', ')||'none')+'. Remembered independently: '+(review.filter(r=>r.ok).map(r=>r.word).join(', ')||'none'),a)}}
- var total=p.events.length,ind=p.events.filter(function(e){return e.correct&&!e.helped}).length,help=p.events.filter(function(e){return e.helped}).length,stats=node('div',undefined,a,'lProgressStats');[[total,'Practice answers'],[ind,'Independent correct'],[help,'Used help']].forEach(function(x){var c=node('div',undefined,stats);node('strong',String(x[0]),c);node('span',x[1],c)});
+ if(dadUnlocked()&&FAMILY.includes(name)){for(const lang of ['en','ga']){const review=ETM_CORE.spellingBook(p,lang).review||[];if(review.length)node('p',(lang==='ga'?'Gaeilge':'English')+' · Still practising: '+(review.filter(r=>!r.ok).map(r=>r.word).join(', ')||'none')+'. Remembered independently: '+(review.filter(r=>r.ok).map(r=>r.word).join(', ')||'none'),a)}}
+ var total=p.events.length,ind=p.events.filter(function(e){return e.correct&&!e.helped}).length,help=p.events.filter(function(e){return e.helped||!e.correct}).length,stats=node('div',undefined,a,'lProgressStats');[[total,'Practice answers'],[ind,'Independent correct'],[help,'Hint or first miss']].forEach(function(x){var c=node('div',undefined,stats);node('strong',String(x[0]),c);node('span',x[1],c)});
  node('h2','Your learning trail',a,'lPlayHeading');var grid=node('div',undefined,a,'lSubjectGrid'),units=ETM_DATA.units.concat(['add','sub','mixed','count','divide','bonds','fractions','clock','money','shape','place','times'].map(function(t){return {id:'math-'+t,title:({add:'Addition',sub:'Subtraction',mixed:'Mixed sums',count:'Counting',divide:'Division',bonds:'Number bonds',fractions:'Fractions',clock:'Time',money:'Money',shape:'Shapes',place:'Place value',times:'Multiplication'})[t],icon:'🔢',topic:t}}));
- units.forEach(function(u){var rows=p.events.filter(function(e){return e.unit===u.id});if(!rows.length)return;var last=rows[rows.length-1],summary=ETM_CORE.summary(p,u.id,last.level);learningCard(grid,u.icon,u.title,summary.secure?'Ready for a new challenge':summary.due?'Ready to revisit':summary.independent+' independent answers · '+summary.helped+' used help',function(){if(name!==learningName()){notice('Open '+name+'’s profile to practise.');return}u.topic?learningStartMath(u.topic):learningLesson(u)},'mint')});if(!total)node('p','Your trail begins with your first little adventure.',a,'lEmpty');
+ units.forEach(function(u){var rows=p.events.filter(function(e){return e.unit===u.id});if(!rows.length)return;var last=rows[rows.length-1],summary=ETM_CORE.summary(p,u.id,last.level);learningCard(grid,u.icon,u.title,u.topic&&rows.some(e=>e.fact)?'Practise this skill':summary.secure?'Ready for a new challenge':summary.due?'Ready to revisit':summary.independent+' independent answers · '+summary.helped+' used help',function(){if(name!==learningName()){notice('Open '+name+'’s profile to practise.');return}u.topic?learningStartMath(u.topic):learningLesson(u)},'mint')});if(!total)node('p','Your trail begins with your first little adventure.',a,'lEmpty');
  var facts=typeof ttFacts==='function'?ttFacts(name):{},known=Object.values(facts),tables=node('details',undefined,a,'lDisclosure');node('summary','Times tables · '+known.filter(function(f){return ttStrong(f)}).length+' strong facts',tables);node('p','Explored '+known.filter(function(f){return f.tries}).length+' facts. Strong means three good tries in a row across at least two days, without group help.',tables,'lSmall');if(name===own)btn('Explore my table facts',function(){learningTableDetails()},tables,'quietButton');
  if(!guest&&typeof metrics==='function'){var m=metrics(name),history=node('details',undefined,a,'lDisclosure');node('summary','Music, reading & game results · '+m.events.length+' recorded sessions',history);node('p',m.coins+' coins · '+m.wins+' game/race wins · '+m.days+' activity days. These are recorded sessions, separate from the practice answers above.',history,'lSmall');if(name===own&&name!=='Dad')btn('Spend my coins',function(){coinShop(name)},history,'quietButton');m.events.slice(-12).reverse().forEach(function(e){var row=node('div',undefined,history,'lHistoryRow');node('strong',e.topic||e.kind,row);node('span',e.detail||e.correct+' correct from '+e.attempts+' tries',row);node('small',new Date(e.at).toLocaleDateString('en-IE'),row)});if(!m.events.length)node('p','No recorded sessions yet.',history);}
  if(!guest&&name==='Emily'&&(dadUnlocked()||own==='Emily')&&typeof tutorEndpoint==='function'&&tutorEndpoint()){var ai=node('details',undefined,a,'lDisclosure');node('summary','AI-reviewed maths practice',ai);var message=node('p','Loading saved AI reviews…',ai,'lSmall');tutorApi('status').then(function(status){if(!a.isConnected)return;message.textContent='AI-reviewed check-ups are shown separately; they are not added to standard-practice totals.';(status.skills||[]).filter(function(skill){return skill.levels.some(function(l){return l.attempts})}).forEach(function(skill){node('h3',skill.name,ai);skill.levels.filter(function(l){return l.attempts}).forEach(function(l){node('p',l.independent+' independent from '+l.attempts+' attempts · '+l.hints+' hints · '+l.retries+' retries'+(l.secure?' · growing strong':''),ai)})});if(!(status.skills||[]).some(function(skill){return skill.levels.some(function(l){return l.attempts})}))node('p','No AI-reviewed check-ups yet.',ai)}).catch(function(){message.textContent='Saved AI reviews could not be loaded. Standard progress is still available.'})}
- if(!guest&&typeof studyProgress==='function')studyProgress(a,name);node('p',guest?'Guest practice is temporary.':'New practice history is saved on this device and included in family backups. It does not automatically synchronise between devices. Private star charts remain in Dad’s space.',a,'lSmall');
+ if(!guest&&typeof studyProgress==='function')studyProgress(a,name);node('p',guest?'Guest practice is temporary.':'Check Family sync in Dad’s space before changing devices. Private star charts stay in Dad’s space.',a,'lSmall');
 }
 function learningTrail(){learningProgress()}
 
@@ -273,7 +322,7 @@ function learningSavedQuizzes(){
  if(dadUnlocked()){var draft=labLoad('quiz');if(draft&&labValidQuiz(draft))btn('Review saved AI quiz draft',function(){labQuizReview(draft)},a,'quietButton')}
  btn('Make a question',function(){launch('challenge')},a,'primaryButton');
 }
-function learningFamilySetup(){var a=learningPage('Family quiz','quiz',learningQuizHome);node('h2','Different questions. One family game.',a,'lSectionTitle');node('p','Choose a topic and stage for each player. Everyone gets the same turns and points. No speed bonus.',a,'lIntro');var count=learningSelect(a,'Players',[[2,'Two players'],[3,'Three players']],3),mode=learningSelect(a,'Play style',[['friendly','Friendly competition'],['team','Team adventure']]),slots=node('div',undefined,a,'lPlayers'),fields=[];var topics=[['geography','Geography'],['ireland','Ireland'],['australia','Australia'],['science','Science'],['oceans','Oceans'],['numbers','Maths'],['space','Space'],['animals','Animals'],['dinosaurs','Dinosaurs'],['piano','Music'],['roblox','Roblox'],['minecraft','Minecraft'],['art','Art & crafts'],['building','Building']];function render(){slots.replaceChildren();fields=[];for(var i=0;i<+count.value;i++){var card=node('div',undefined,slots,'lPlayerSetup');node('h3',['🦊 Emily','🐳 Tommy','🐼 Matthew'][i],card);fields.push({name:FAMILY[i],topic:learningSelect(card,'Topic',topics,ETM_CORE.profile(learningState,FAMILY[i]).quizTopic||['geography','science','animals'][i]),level:learningSelect(card,'Question stage',ETM_DATA.levels.map(function(s,n){return [n,s]}),ETM_CORE.profile(learningState,FAMILY[i]).level)})}}count.onchange=render;render();btn('Let’s play  →',function(){var draft={players:fields.map(function(f,i){ETM_CORE.profile(learningState,f.name).quizTopic=f.topic.value;return {slot:i,name:f.name,topic:f.topic.value,level:+f.level.value,questions:ETM_CORE.quiz(f.topic.value,+f.level.value,3)}})};if(!(pl&&pl.guest))learningStore();learningMatch({draft:draft,mode:mode.value,round:0,turn:0,scores:fields.map(function(){return 0}),answered:false})},a,'primaryButton lPrimary');node('p','Built-in question bank · works without AI · three rounds · one device',a,'lReassurance');}
+function learningFamilySetup(){var a=learningPage('Family quiz','quiz',learningQuizHome);node('h2','Different questions. One family game.',a,'lSectionTitle');node('p','Choose a topic and stage for each player. Everyone gets the same turns and points. No speed bonus.',a,'lIntro');var count=learningSelect(a,'Players',[[2,'Two players'],[3,'Three players']],3),mode=learningSelect(a,'Play style',[['friendly','Friendly competition'],['team','Team adventure']]),slots=node('div',undefined,a,'lPlayers'),fields=[];var topics=[['geography','Geography'],['ireland','Ireland'],['australia','Australia'],['science','Science'],['oceans','Oceans'],['numbers','Maths'],['space','Space'],['animals','Animals'],['dinosaurs','Dinosaurs'],['piano','Music'],['roblox','Roblox'],['minecraft','Minecraft'],['art','Art & crafts'],['building','Building']];function render(){slots.replaceChildren();fields=[];for(var i=0;i<+count.value;i++){var card=node('div',undefined,slots,'lPlayerSetup');node('h3',['🦊 Emily','🐳 Tommy','🐼 Matthew'][i],card);fields.push({name:FAMILY[i],topic:learningSelect(card,'Topic',topics,(dadUnlocked()||learningName()===FAMILY[i]?ETM_CORE.profile(learningState,FAMILY[i]).quizTopic:null)||['geography','science','animals'][i]),level:learningSelect(card,'Question stage',ETM_DATA.levels.map(function(s,n){return [n,s]}),dadUnlocked()||learningName()===FAMILY[i]?ETM_CORE.profile(learningState,FAMILY[i]).level:2-i)})}}count.onchange=render;render();btn('Let’s play  →',function(){var draft={players:fields.map(function(f,i){if(!pl.guest&&(dadUnlocked()||learningName()===f.name))ETM_CORE.profile(learningState,f.name).quizTopic=f.topic.value;return {slot:i,name:f.name,topic:f.topic.value,level:+f.level.value,questions:ETM_CORE.quiz(f.topic.value,+f.level.value,3)}})};if(!(pl&&pl.guest))learningStore();learningMatch({draft:draft,mode:mode.value,round:0,turn:0,scores:fields.map(function(){return 0}),answered:false})},a,'primaryButton lPrimary');node('p','Built-in question bank · works without AI · three rounds · one device',a,'lReassurance');}
 function learningMatch(m){var a=learningPage('Family quiz','quiz',learningQuizHome),n=m.draft.players.length,total=m.draft.players[0].questions.length,head=node('div',undefined,a,'lQuizHeader');node('span','FAMILY QUIZ',head,'lEyebrow');node('span',m.round<total?'Round '+(m.round+1)+' / '+total:'All done',head,'lMode');if(m.mode==='team')node('p','Team stars: '+m.scores.reduce(function(sum,x){return sum+x/10},0),a,'lTeamStars');var scores=node('div',undefined,a,'lScoreboard');m.draft.players.forEach(function(p,i){var c=node('div',undefined,scores,'lScorecard player'+i+(i===m.turn&&m.round<total?' active':''));node('span',['🦊','🐳','🐼'][i],c,'lAvatar');node('strong',p.name||'Player '+(i+1),c);node('span',m.scores[i]+' points',c)});
  if(m.round>=total){if(!m.percentId)m.percentId=crypto.randomUUID();m.draft.players.forEach(function(player,i){var good=m.scores[i]/10,comparison=player.name?studyRecord(player.name,{id:m.percentId+':'+i,key:'familyquiz:'+player.topic+':'+player.level,label:'Family quiz · '+player.topic,good:good,total:total,detail:'First choices · stage '+player.level}):null;studyResult(a,(player.name||'Player '+(i+1))+' · quiz accuracy',good,total,comparison,'First answers. Different topics/stages are not ability rankings.')});var high=Math.max.apply(null,m.scores),wins=m.scores.map(function(s,i){return s===high?(m.draft.players[i].name||'Player '+(i+1)):null}).filter(Boolean);node('div','🏆',a,'lCompletionStar');node('h2',m.mode==='team'?'Team adventure complete!':wins.length===1?wins[0]+' wins!':'A shared victory!',a,'lFinishTitle');node('p','Everyone explored something. Different stages are for friendly play, not a formal comparison of ability.',a,'lFinishCopy');btn('Play another quiz',learningFamilySetup,a,'primaryButton lPrimary');btn('Back home',home,a,'quietButton');return;}
  var player=m.draft.players[m.turn],q=player.questions[m.round],card=node('div',undefined,a,'lQuestion lQuizQuestion');node('span',(player.name||'Player '+(m.turn+1)).toUpperCase()+'’S TURN · '+ETM_DATA.levels[player.level],card,'lEyebrow');node('h2',q.label||q.question,card,'lQuestionTitle');btn('🔊 Read question aloud',function(){learningSpeak((q.label||q.question)+'. '+q.options.join('. '))},card,'lAudio quietButton');var answers=node('div',undefined,card,'lAnswers'),feedback=node('div',undefined,card,'lFeedback'),buttons=[];feedback.setAttribute('role','status');m.answered=false;q.options.forEach(function(option,i){var b=btn('',function(){if(m.answered)return;m.answered=true;buttons.forEach(function(x){x.disabled=true});var correct=i===q.correct;if(correct)m.scores[m.turn]+=10;b.classList.add(correct?'isCorrect':'isWrong');buttons[q.correct].classList.add('isCorrect');feedback.classList.add('shown');node('strong',correct?'Brilliant thinking! +10 points':'Now we know something new.',feedback);node('p',(correct?'':'The answer is '+q.options[q.correct]+'. ')+(q.explanation||''),feedback);btn('Next player',function(){m.turn++;if(m.turn>=n){m.turn=0;m.round++}learningMatch(m)},a,'primaryButton lPrimary')},answers,'lAnswer');node('span',String.fromCharCode(65+i),b,'lAnswerLetter');node('span',option,b);buttons.push(b)})}
