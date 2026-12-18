@@ -46,6 +46,11 @@ function learningHome(){
      if(symbol==='📖' && wordBookmark?.completed)node('small','Word '+(wordBookmark.completed+1)+' of 5',card);
    }
    const quick=node('div',undefined,a,'roomQuick');
+   if(window.ETMVisualLessons&&window.ETMFractionLesson){
+     const key=name==='Emily'?'fractions':name==='Matthew'?'count':'bonds';
+     const label=name==='Emily'?'◒ Fractions of amounts':name==='Matthew'?'🐟 Learn to count':'🟣 Make ten';
+     btn(label,()=>learningVisualOpen(key,home),quick,'lPill');
+   }
    if(name==='Emily'){
      btn('My spellings',()=>spellingRoom(),quick,'lPill');
      btn('My pieces',()=>sheetRoom(),quick,'lPill');
@@ -228,7 +233,8 @@ function learningComplete(){var s=learningSession,a=learningPage('Look what you 
  if(s.kind==='today'){btn('One little number adventure  →',function(){learningMathAdventure(true)},a,'primaryButton lPrimary');}else{node('p',s.kind==='today-math'?'Today’s adventure is complete. You can stop here or choose something you enjoy.':'That is a good place to finish, or explore another idea.',a,'lFinishCopy');btn('Back home',home,a,'primaryButton lPrimary');btn('See my progress',learningProgress,a,'quietButton')}learningSession=null;}
 function learningMath(){
  var a=learningPage('Maths','maths',learningAllActivities);node('h2','Make numbers make sense.',a,'lSectionTitle');node('p','See an idea, try it yourself, or practise together.',a,'lIntro');var grid=node('div',undefined,a,'lSubjectGrid');
- learningCard(grid,'🔢','Learn & practise','One place for numbers, fractions, time and more',learningPracticeSetup,'peach');
+ if(window.ETMVisualLessons&&window.ETMFractionLesson)learningCard(grid,'🧩','Learn by playing','See it, move it, then try it. No timer or score.',learningVisualHome,'lilac');
+ learningCard(grid,'🔢','Learn & practise','Choose a skill and try three questions',learningPracticeSetup,'peach');
  learningCard(grid,'±','Number tables','Addition, subtraction and times tables',ttHome,'mint');
  learningCard(grid,'🔎','Homework helper','Method hints and separate practice',learningHomework,'blue');
  if(learningName()!=='Matthew')btn('Open a ten · subtraction',()=>discoveryStart('exchange','teach'),a,'lPill');
@@ -236,9 +242,64 @@ function learningMath(){
  if(!pl.guest&&(dadUnlocked()?FAMILY:[learningName()]).some(n=>Object.keys(learningState.profiles[n]?.copybook||{}).length))btn('Kept maths pages',()=>window.ETMFriends.copybook(),a,'lPill');
  btn('My progress',learningProgress,a,'quietButton');
 }
-function learningPracticeSetup(){
+const visualMathsCatalog={
+ count:['🐟','Counting','Move and count one at a time','blue'],
+ bonds:['🟣','Number bonds','Build a whole from two parts','pink'],
+ add:['➕','Addition','Join two amounts','mint'],
+ sub:['➖','Subtraction','Take away and exchange a ten','peach'],
+ mixed:['🧺','Mixed sums','Choose whether to add or take away','yellow'],
+ times:['🧱','Multiplication','Build rows of equal size','blue'],
+ divide:['🤲','Division','Share into equal groups','mint'],
+ fractions:['◒','Fractions of amounts','Split one whole, then take several equal parts','lilac'],
+ place:['🔢','Place value','Trade one ten for ten ones','yellow'],
+ clock:['🕒','Time','Move the hands and read the clock','blue'],
+ money:['🪙','Money','Make an amount with coins','pink'],
+ shape:['🔷','Shapes','Turn a triangle and count its sides','mint']
+};
+function learningVisualHome(){
+ const a=learningPage('Learn by playing','maths',learningMath);
+ const name=learningName();
+ const first=name==='Emily'?'fractions':name==='Matthew'?'count':'bonds';
+ const firstCard=visualMathsCatalog[first];
+ node('p',name==='Matthew'?'Pick a picture to play.':'See an idea. Move the pieces. Try it when you’re ready.',a,'lIntro');
+ btn('🔊 Hear what to do',()=>learningSpeak(name==='Matthew'?'Pick a picture. Try counting first.':'Choose an idea. Move the pieces to see how it works.'),a,'quietButton');
+ const spotlight=node('div',undefined,a,'lSubjectGrid');
+ learningCard(spotlight,firstCard[0],firstCard[1],firstCard[2],()=>learningVisualOpen(first),firstCard[3]);
+ if(name==='Matthew'){
+   for(const key of ['bonds','shape']){
+     const [icon,title,copy,tint]=visualMathsCatalog[key];
+     learningCard(spotlight,icon,title,copy,()=>learningVisualOpen(key),tint);
+   }
+ }
+ const more=name==='Matthew'?node('details',undefined,a,'lDisclosure'):a;
+ if(more!==a)node('summary','More maths ideas',more);else node('h2','More maths ideas',more,'lPlayHeading');
+ const grid=node('div',undefined,more,'lSubjectGrid');
+ for(const [key,[icon,title,copy,tint]] of Object.entries(visualMathsCatalog)){
+   if(key===first||name==='Matthew'&&['bonds','shape'].includes(key))continue;
+   learningCard(grid,icon,title,copy,()=>learningVisualOpen(key),tint);
+ }
+}
+function learningVisualOpen(key,back=learningVisualHome){
+ const item=visualMathsCatalog[key];
+ const render=key==='fractions'?window.ETMFractionLesson:window.ETMVisualLessons?.[key]?.render;
+ if(!item||typeof render!=='function'){learningVisualHome();return}
+ const a=learningPage(item[1],'maths',back);
+ const name=learningName(),profile=['Emily','Tommy','Matthew'].includes(name)?name:'Guest';
+ const model=node('div',undefined,a,'etmVisualLessonMount');
+ render(model,{profile,finish:()=>{
+   if(!model.isConnected)return;
+   const done=learningPage('You explored '+item[1].toLowerCase()+'.','maths',back);
+   node('p','You can play again or learn something else. This lesson isn’t scored.',done,'lIntro');
+   btn('Play again',()=>learningVisualOpen(key,back),done,'primaryButton');
+   btn('Choose another lesson',learningVisualHome,done,'quietButton');
+   if(key!=='fractions'&&profile!=='Matthew'){
+     btn('Try questions on this skill',key==='times'?ttHome:()=>learningPracticeSetup(key),done,'quietButton');
+   }
+ }});
+}
+function learningPracticeSetup(initialTopic){
  var a=learningPage('Learn & practise','maths',learningMath);node('p','Choose a skill. Try three questions, with help whenever you need it.',a,'lIntro');
- var topics=[['add','Addition'],['sub','Subtraction'],['mixed','Mixed sums'],['count','Counting'],['divide','Division'],['bonds','Number bonds'],['fractions','Fractions'],['clock','Time'],['money','Money'],['shape','Shapes'],['place','Place value']],topic=learningSelect(a,'Skill',topics,'add'),level=learningSelect(a,'Practice stage',[['auto','Choose for me']].concat(ETM_DATA.levels.map(function(t,i){return [i,t]})),'auto');
+ var topics=[['add','Addition'],['sub','Subtraction'],['mixed','Mixed sums'],['count','Counting'],['divide','Division'],['bonds','Number bonds'],['fractions','Fractions'],['clock','Time'],['money','Money'],['shape','Shapes'],['place','Place value']],topic=learningSelect(a,'Skill',topics,topics.some(option=>option[0]===initialTopic)?initialTopic:'add'),level=learningSelect(a,'Practice stage',[['auto','Choose for me']].concat(ETM_DATA.levels.map(function(t,i){return [i,t]})),'auto');
  var extras=node('details',undefined,a,'lDisclosure');node('summary','Number range & question style',extras);var range=learningSelect(extras,'Numbers',[[0,'Match my stage']].concat([5,10,20,30,50,100,1000].map(function(n){return [n,'To '+n]})),0),style=learningSelect(extras,'Question style',[['plain','Standard'],['column','Column sums'],['story','Word problems']],'plain');if(dadUnlocked()){var o=node('option','Expert: decimals and percentages',style);o.value='expert'}
  function checkStyle(){
    const arithmetic=['add','sub','mixed'].includes(topic.value);
@@ -247,7 +308,7 @@ function learningPracticeSetup(){
    if(topic.value==='place'&&+range.value&&+range.value<20)range.value='20';
  }
  topic.onchange=checkStyle;checkStyle();
- var model=node('div',undefined,a);btn('Show me the idea',function(){model.replaceChildren();var t=topic.value;if(['money','shape','clock'].includes(t)){var q=buildMathQuestion({range:30,style:'plain'},t);mathVisual(q,model,false);node('p','A separate example. Look at the picture and describe what you notice.',model,'lSmall')}else learningModel(t==='fractions'?'fractions':t==='count'?'counting':t==='divide'?'groups':'place',model)},a,'quietButton');
+ var model=node('div',undefined,a);btn('Show me the idea',function(){model.replaceChildren();var t=topic.value;if(t==='fractions'?window.ETMFractionLesson:window.ETMVisualLessons?.[t]){learningVisualOpen(t,()=>learningPracticeSetup(t));return}if(['money','shape','clock'].includes(t)){var q=buildMathQuestion({range:30,style:'plain'},t);mathVisual(q,model,false);node('p','A separate example. Look at the picture and describe what you notice.',model,'lSmall')}else learningModel(t==='fractions'?'fractions':t==='count'?'counting':t==='divide'?'groups':'place',model)},a,'quietButton');
  btn('Start three questions →',function(){var l=level.value==='auto'?ETMPlan.stage(learningProfile(),topic.value):+level.value,settings=ETMPlan.config(topic.value,+range.value?(+range.value<=10?0:+range.value<=30?1:2):l,+range.value,style.value,level.value==='auto'&&!+range.value);learningStartMath(topic.value,false,settings)},a,'primaryButton lPrimary');
  btn('Addition, subtraction & times tables →',ttHome,a,'quietButton');
 }
