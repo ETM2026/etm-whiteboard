@@ -253,7 +253,7 @@ function learningPlayTogether(){
    const back=btn('← Back to games',()=>dialog.close(),dialog,'quietButton');
    const frame=node('iframe',undefined,dialog);
    frame.title='Killybegs Fishing Simulator · Rev 66 RC3';
-   frame.src='games/killybegs/Killybegs_Harbour_Trial.html?v=rev66-rc3-0270afc0';
+   frame.src='games/killybegs/Killybegs_Harbour_Trial.html?v=20261219-joystick-1';
    dialog.addEventListener('close',()=>{window.ETMScreen?.closeFishing(dialog);dialog.remove()},{once:true});dialog.showModal();back.focus();
  },'blue');
  gameChoiceCard(games,'quiz','🏆','Family quiz','Play a quiz, make a question or open saved questions',learningQuizHome,'pink');
