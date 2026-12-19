@@ -69,6 +69,140 @@ function learningActivityLinks(a){
  var grid=node('div',undefined,a,'lSubjectGrid');[['🔢','Maths','Make numbers make sense',learningMath,'peach'],['📚','Reading','Words, sounds and stories',readRoom,'blue'],['🎹','Music','Listen, read and play',musicRoom,'lilac'],['🌍','Geography','Maps, oceans and journeys',function(){learningSubject('geography')},'mint'],['🔬','Science','Predict, explore and discover',function(){learningSubject('science')},'yellow'],['🏆','Games & competitions','Play, race and cheer each other on',learningPlayTogether,'pink']].forEach(function(c){learningCard(grid,c[0],c[1],c[2],c[3],c[4])});
  var footer=node('div',undefined,a,'lQuickLinks');btn('✏️ Draw',openWhiteboard,footer,'quietButton');btn('🌱 My progress',learningProgress,footer,'quietButton');btn('More',learningMore,footer,'quietButton');if(dadUnlocked())btn('Dad’s space',parentRoom,footer,'quietButton');updateCoinBadge();
 }
+/* Sound-first guidance, before (not instead of) the original five-word reading activity. */
+const blendModels=[
+ {word:'sat',line:'A cat sat.',transfer:'mat',transferLine:'A cat sat on a mat.',picture:'🐈'},
+ {word:'mat',line:'A cat sat on a mat.',transfer:'sat',transferLine:'Sam sat.',picture:'🐈'},
+ {word:'sit',line:'Sit on a mat.',transfer:'sat',transferLine:'Sam sat.',picture:'🐈'},
+ {word:'sun',line:'The sun is up.',transfer:'sit',transferLine:'Sit on a mat.',picture:'☀️'}
+];
+const blendReadingBase=typeof reading==='function'?reading:null,blendReadRoomBase=typeof readRoom==='function'?readRoom:null;
+const blendByChild=new Map();
+const blendStyle='.etmBlend{max-width:39rem;margin-inline:auto;display:grid;gap:12px;padding:8px 0 16px;color:#21374e}.etmBlend p,.etmBlend h2{margin:0;text-align:left}.etmBlend .blendStage{border-radius:20px;padding:clamp(12px,4vw,25px);background:#eff8f5;border:1px solid #bee0d4;display:grid;gap:14px}.etmBlend .blendRow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.etmBlend .blendRow button{min-height:48px;min-width:48px;text-transform:none;white-space:normal}.etmBlend .blendTile{font-size:clamp(1.7rem,8vw,2.4rem);font-weight:750;line-height:1.15;padding:6px 16px;background:#fff;border:2px solid #3c7268;color:#184239;border-radius:12px;min-height:64px!important;flex:0 1 4.65rem}.etmBlend .blendTile[aria-pressed=true]{color:white;background:#225d54}.etmBlend .blendLine{padding:9px 14px;background:white;border-radius:10px;font-size:clamp(1.45rem,6vw,2rem);line-height:1.5}.etmBlend .blendLine strong{border-bottom:3px solid #278478}.etmBlend .blendStep{font-size:.92em;color:#315669;font-weight:650}.etmBlend .blendPicture{font-size:2rem;text-align:center;padding:4px}.etmBlend button:focus-visible{outline:3px solid #904b14;outline-offset:3px}';
+function blendChild(){
+ const name=learningName(),actor=accessSession;
+ return actor?.role==='child'&&actor.name===name&&['Tommy','Matthew'].includes(name)&&sessionValid(actor)?actor:null;
+}
+function blendKey(actor){return 'etmBlendV1:'+actor.family+':'+actor.name}
+function blendSaved(actor){const key=blendKey(actor);return blendByChild.get(key)??readJSON(key,null)}
+function blendTutor(back=readRoom){
+ const actor=blendChild();if(!actor)return blendReadingBase();
+ const key=blendKey(actor);
+ const young=actor.name==='Matthew',order=young?[3,0]:[0,1,2,3];
+ const saved=blendSaved(actor);
+ function save(){
+   if(actor!==accessSession||!sessionValid(actor)||!panel.isConnected)return;
+   const record={round,phase,tapped:[...tapped]};
+   blendByChild.set(key,record);writeJSON(key,record);
+ }
+ let round=Number.isInteger(saved?.round)&&saved.round>=0?saved.round%order.length:0;
+ let phase=['sounds','read','try','end'].includes(saved?.phase)?saved.phase:'sounds',tapped=new Set((Array.isArray(saved?.tapped)?saved.tapped:[]).filter(n=>Number.isInteger(n)&&n>=0&&n<3));
+ const page=learningPage(young?'Listen and say':'Sound it out','read',back);
+ const panel=node('section',undefined,page,'etmBlend');
+ if(!document.getElementById('etmBlendStyles')){
+   const sheet=node('style',blendStyle,document.head);sheet.id='etmBlendStyles';
+ }
+ let audio=null,mediaObserver=null,stopPhrase=false;
+ function stop(){
+   if(audio){audio.pause();audio=null}
+   if(stopPhrase&&window.speechSynthesis){window.speechSynthesis.cancel();stopPhrase=false}
+ }
+ function active(){return panel.isConnected&&actor===accessSession&&sessionValid(actor)}
+ mediaObserver=new MutationObserver(()=>{if(!active()){stop();mediaObserver.disconnect()}});
+ mediaObserver.observe(club,{childList:true,subtree:true});
+ function clip(word,index,feedback){
+   if(!active())return;
+   stop();
+   audio=new Audio('assets/phonics/'+word+'-'+index+'.mp3');
+   audio.preload='none';
+   const current=audio;
+   function missing(){
+     if(active()&&audio===current)feedback.textContent=index===3?'Say the word yourself. The audio could not play.':'Say the sound yourself. The audio could not play.';
+   }
+   audio.addEventListener('error',missing,{once:true});
+   const played=audio.play();if(played?.catch)played.catch(missing);
+ }
+ function hearLine(text,feedback){
+   if(!active())return;
+   stop();
+   if(window.speechSynthesis&&typeof SpeechSynthesisUtterance!=='undefined'){
+     stopPhrase=true;
+     const utterance=new SpeechSynthesisUtterance(text);utterance.lang='en-GB';utterance.rate=.78;
+     utterance.onerror=()=>{if(active()&&stopPhrase)feedback.textContent='Audio is not available. You can still read the line.'};
+     window.speechSynthesis.speak(utterance);
+   }else feedback.textContent='Audio is not available. You can still read the line.';
+ }
+ function change(next){if(!active())return;stop();phase=next;save();draw(true)}
+ function sentence(parent,text,word){
+   const line=node('p',undefined,parent,'blendLine'),idx=text.toLowerCase().indexOf(word);
+   if(idx<0){line.textContent=text;return}
+   line.append(document.createTextNode(text.slice(0,idx)));
+   node('strong',text.slice(idx,idx+word.length),line);
+   line.append(document.createTextNode(text.slice(idx+word.length)));
+ }
+ function next(){
+   if(!active())return;round=(round+1)%order.length;tapped.clear();change('sounds');
+ }
+ function draw(focus=false){
+   panel.replaceChildren();
+   const model=blendModels[order[round]],stage=node('div',undefined,panel,'blendStage');
+   const title=node('h2',({sounds:young?'Tap a sound':'Say each sound',read:'Read the line',try:'Try a new word',end:'A new word in a line'})[phase],stage);
+   title.tabIndex=-1;
+   let guidance=({sounds:young?'Tap and copy.':'Tap left to right. Say the sounds, then slide them together.',read:young?'Point and say.':'Read it yourself first. Then listen if you want.',try:'Tap a sound if you’re stuck. Say the new word.',end:young?'Find it in the line.':'Point to the word you just read.'})[phase];
+   node('p',guidance,stage);
+   const actions=node('div',undefined,stage,'blendRow'),feedback=node('p','',stage,'blendStep');feedback.setAttribute('role','status');
+   if(phase==='sounds'||phase==='try'){
+     const word=phase==='sounds'?model.word:model.transfer;
+     if(young&&phase==='sounds'){const picture=node('span',model.picture,stage,'blendPicture');picture.setAttribute('aria-hidden','true');actions.before(picture)}
+     actions.setAttribute('aria-label','Sounds from left to right');
+     [...word].forEach((letter,i)=>{
+       const button=btn(letter,()=>{
+         if(!active())return;
+         if(phase==='sounds'){tapped.add(i);save();button.setAttribute('aria-pressed','true')}
+         feedback.textContent='Try that sound.';clip(word,i,feedback);
+       },actions,'blendTile');
+       button.setAttribute('aria-label','Hear the sound for '+letter);
+       if(phase==='sounds')button.setAttribute('aria-pressed',String(tapped.has(i)));
+     });
+     const controls=node('div',undefined,stage,'blendRow');
+     if(phase==='sounds'){
+       btn('🔊 Blend '+word,()=>{feedback.textContent='Say the sounds together: '+word+'.';clip(word,3,feedback)},controls,'quietButton');
+       btn('Read the line',()=>change('read'),controls,'primaryButton');
+     }else{
+       btn('I tried the word',()=>change('end'),controls,'primaryButton');
+       btn('🔊 Hear the word',()=>clip(word,3,feedback),controls,'quietButton');
+     }
+   }else{
+     const isEnd=phase==='end',line=isEnd?model.transferLine:model.line,word=isEnd?model.transfer:model.word;
+     sentence(actions,line,word);
+     const controls=node('div',undefined,stage,'blendRow');
+     btn('🔊 Hear the line',()=>hearLine(line,feedback),controls,'quietButton');
+     if(!isEnd)btn('Try a new word',()=>change('try'),controls,'primaryButton');
+     else btn('Try another',next,controls,'primaryButton');
+   }
+   const exit=node('div',undefined,panel,'blendRow');
+   btn(young?'More words':'School words',()=>{if(!active())return;stop();launch('read',{schoolWords:true})},exit,'quietButton');
+   if(phase!=='sounds')btn('Back to sounds',()=>{tapped.clear();change('sounds')},exit,'quietButton');
+   if(focus)title.focus({preventScroll:true});
+ }
+ draw();
+}
+if(blendReadingBase&&blendReadRoomBase){
+reading=function(resume){
+ const actor=blendChild();
+ if(!actor||resume?.schoolWords||resume?.index!==undefined||readingBookmark()?.completed)return blendReadingBase(resume);
+ return blendTutor();
+};
+readRoom=function(){
+ const actor=blendChild();
+ if(!actor)return blendReadRoomBase();
+ return roomMenu('read','Read','📖',actor.name==='Matthew'?'Listen. Say it. Play.':'Say the sounds, then read a word.',
+   [['🔊',actor.name==='Matthew'?'Listen and say':'Sound it out','Hear letter sounds and put them together','sky',()=>blendTutor()],
+    ['🔤','School words','Practise your own word list','yellow',()=>launch('read',{schoolWords:true})],
+    ['🔎','Picture hunt','Find it, name it, say it','mint',()=>launch('detective')]]);
+};
+}
+
 function gameChoiceCard(grid,id,icon,title,copy,original,tint){
   return learningCard(grid,icon,title,copy,()=>{
     const a=learningPage(title,'play',learningPlayTogether);
@@ -279,34 +413,89 @@ function learningVisualHome(){
    learningCard(grid,icon,title,copy,()=>learningVisualOpen(key),tint);
  }
 }
-// Always prefer this tab’s latest fraction bookmark after a failed storage write.
-const fractionBookmarks=new Map();
-function learningVisualOpen(key,back=learningVisualHome,fresh=false){
+// Keep only a tiny, private bookmark per skill; never change scores or rewards.
+const visualInTab=new Map(),visualEvidenceTab=new Map();
+function visualRead(key,cache){
+ if(cache.has(key))return cache.get(key);
+ try{return JSON.parse(localStorage.getItem(key)||'null')}catch{return null}
+}
+function visualPut(key,value,cache){
+ cache.set(key,value);
+ try{const serialized=JSON.stringify(value);return typeof storagePut==='function'?storagePut(key,serialized):(localStorage.setItem(key,serialized),true)}catch{return false}
+}
+function visualEvidenceKey(family,name){return 'etmVisualEvidenceV1:'+family+':'+name}
+function visualRecord(family,name,key,result){
+ if(!result?.visual||!Number.isInteger(result.round)||!Number.isInteger(result.period)||result.period<2)return null;
+ const bucket=visualEvidenceKey(family,name),all=visualRead(bucket,visualEvidenceTab)||{};
+ const before=all[key]||{},at=Date.now();
+ const entry={...before,exploredAt:at};
+ if(result.attempted)entry.attemptedAt=at;
+ if(result.attempted&&!result.independent)entry.helpedAt=at;
+ if(result.independent){
+   const variant=result.round%result.period,prev=before.independent;
+   const byVariant=Object.fromEntries(Object.entries(before.independentByVariant||{}).filter(([id,time])=>/^[0-7]$/.test(id)&&Number.isFinite(time)));
+   if(prev&&Number.isInteger(prev.variant)&&prev.variant>=0&&prev.variant<8&&Number.isFinite(prev.at)&&!byVariant[prev.variant])byVariant[prev.variant]=prev.at;
+   if(Object.entries(byVariant).some(([id,time])=>Number(id)!==variant&&time<at&&todayAt(at)!==todayAt(time)))entry.recalledAt=at;
+   if(!Number.isFinite(byVariant[variant]))byVariant[variant]=at;
+   entry.independentByVariant=byVariant;
+   entry.independent={at,variant};
+ }
+ const saved=visualPut(bucket,{...all,[key]:entry},visualEvidenceTab);
+ return {entry,saved};
+}
+function todayAt(n){return new Date(n).toLocaleDateString('en-CA')}
+function visualEvidenceLabel(row){
+ if(row.recalledAt)return 'Solved a different example independently on a later day';
+ if(row.independent)return 'Solved a new visual example without a hint';
+ if(row.helpedAt)return 'Solved with a hint or retry';
+ return 'Explored with guidance';
+}
+function learningVisualEvidence(parent,profile,own,back){
+ const actor=accessSession;
+ if(!FAMILY.includes(profile)||!actor?.family||!sessionValid(actor)||!(actor.role==='dad'&&dadUnlocked()||actor.role==='child'&&actor.name===profile&&profile===own))return;
+ const all=visualRead(visualEvidenceKey(actor.family,profile),visualEvidenceTab)||{};
+ const rows=Object.entries(all).filter(([key,row])=>Object.hasOwn(visualMathsCatalog,key)&&Number.isFinite(row?.exploredAt)).sort((a,b)=>b[1].exploredAt-a[1].exploredAt);
+ const section=node('section',undefined,parent,'lSettingsPanel');
+ node('h2','What you can do in visual maths',section);
+ node('p','On this device. These are lesson milestones, not marks or mastery grades.',section,'lSmall');
+ if(!rows.length){node('p','Nothing recorded yet. Explore a model, then try a different example on your own.',section);return;}
+ const recent=rows.slice(0,4);
+ for(const [key,row] of recent){
+   const item=visualMathsCatalog[key],line=node('div',undefined,section,'lHistoryRow');
+   node('strong',item[1],line);node('span',visualEvidenceLabel(row),line);
+   if(row.independent&&todayAt(Date.now())!==todayAt(row.independent.at))node('small','Ready to revisit',line);
+   if(actor.role==='child')btn(row.independent?'Try a new example':'Explore again',()=>learningVisualOpen(key,back,true,!!row.independent),line,'quietButton');
+ }
+ if(rows.length>recent.length){
+   const more=node('details',undefined,section,'lDisclosure');node('summary','More maths skills',more);
+   for(const [key,row] of rows.slice(4))node('p',visualMathsCatalog[key][1]+': '+visualEvidenceLabel(row),more);
+ }
+}
+function learningVisualOpen(key,back=learningVisualHome,fresh=false,review=false){
  const item=visualMathsCatalog[key];
  const render=key==='fractions'?window.ETMFractionLesson:window.ETMVisualLessons?.[key]?.render;
  if(!item||typeof render!=='function'){learningVisualHome();return}
  const a=learningPage(item[1],'maths',back);
- const name=learningName(),profile=['Emily','Tommy','Matthew'].includes(name)?name:'Guest';
+ const name=learningName(),profile=FAMILY.includes(name)?name:'Guest';
  const model=node('div',undefined,a,'etmVisualLessonMount');
  const actor=accessSession;
- const bookmarkKey=key==='fractions'&&profile!=='Guest'&&actor?.role==='child'&&actor.name===name&&sessionValid(actor)
-   ?'etmFractionLessonV1:'+actor.family+':'+name:null;
- let bookmark;
- if(bookmarkKey){
-   bookmark=fractionBookmarks.get(bookmarkKey);
-   if(!bookmark)try{bookmark=JSON.parse(localStorage.getItem(bookmarkKey)||'null')}catch{}
- }
+ const owns=profile!=='Guest'&&actor?.role==='child'&&actor.name===name&&sessionValid(actor);
+ const bookmarkKey=owns?(key==='fractions'?'etmFractionLessonV1:'+actor.family+':'+name:'etmVisualLessonV1:'+actor.family+':'+name+':'+key):null;
+ const bookmark=bookmarkKey?visualRead(bookmarkKey,visualInTab):null;
  const save=bookmarkKey?entry=>{
    if(actor!==accessSession||!sessionValid(actor)||!model.isConnected)return;
-   fractionBookmarks.set(bookmarkKey,entry);
-   try{localStorage.setItem(bookmarkKey,JSON.stringify(entry));}catch{/* same-tab resume remains available */}
+   visualPut(bookmarkKey,entry,visualInTab);
  }:undefined;
- render(model,{profile,resume:bookmark,fresh,save,finish:()=>{
-   if(!model.isConnected)return;
+ render(model,{profile,resume:bookmark,fresh,review,save,finish:result=>{
+   if(!model.isConnected||actor!==accessSession)return;
+   const record=owns&&sessionValid(actor)?visualRecord(actor.family,name,key,result):null;
    const done=learningPage('You explored '+item[1].toLowerCase()+'.','maths',back);
-   node('p','You can play again or learn something else. This lesson isn’t scored.',done,'lIntro');
-   btn('Play again',()=>learningVisualOpen(key,back,key==='fractions'),done,'primaryButton');
+   const report=result?.independent?'You solved the new example on your own with the model.':result?.attempted?'You got there with a hint or another try.':'You explored the model. Try a new example on your own when ready.';
+   node('p',report,done,'lIntro');
+   if(record&&!record.saved)node('p','This browser couldn’t save your milestone. It stays here until you close the page.',done,'lSmall');
+   btn('Try a new example',()=>learningVisualOpen(key,back,true,true),done,'primaryButton');
    btn('Choose another lesson',learningVisualHome,done,'quietButton');
+   if(owns)btn('My progress',()=>learningProgress(),done,'quietButton');
    if(key!=='fractions'&&profile!=='Matthew'){
      btn('Try questions on this skill',key==='times'?ttHome:()=>learningPracticeSetup(key),done,'quietButton');
    }
@@ -391,6 +580,7 @@ function learningHomework(){
 function learningProgress(name){
  var own=learningName();name=dadUnlocked()&&FAMILY.concat('Dad').includes(name)?name:own;var guest=!!(pl&&pl.guest),a=learningPage(guest?'This visit':name==='Dad'?'My progress':name+'’s progress','progress'),p=guest?learningProfile():ETM_CORE.profile(learningState,name);
  if(dadUnlocked()){var people=node('div',undefined,a,'lQuickLinks');FAMILY.concat('Dad').forEach(function(n){var b=btn(n,function(){learningProgress(n)},people,'quietButton');b.setAttribute('aria-pressed',n===name)})}
+ if(!guest)learningVisualEvidence(a,name,own,()=>learningProgress(name));
  mathProgress(a,p,name);
  node('p','One place for your learning. Practice, game scores and AI reviews stay labelled separately.',a,'lIntro');
  if(dadUnlocked()&&FAMILY.includes(name)){for(const lang of ['en','ga']){const review=ETM_CORE.spellingBook(p,lang).review||[];if(review.length)node('p',(lang==='ga'?'Gaeilge':'English')+' · Still practising: '+(review.filter(r=>!r.ok).map(r=>r.word).join(', ')||'none')+'. Remembered independently: '+(review.filter(r=>r.ok).map(r=>r.word).join(', ')||'none'),a)}}

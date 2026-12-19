@@ -1,7 +1,7 @@
 // The same practice card is used on Home, Music and My pieces.
 window.ETMStudio = (function () {
   const builtIn = 'etm-demo-1';
-  const switches = ['names', 'keyboard', 'metronome', 'loop', 'accompany', 'followScore', 'followTempo', 'largeSheet', 'lineFocus'];
+  const switches = ['names', 'keyboard', 'metronome', 'loop', 'accompany', 'followScore', 'followTempo', 'largeSheet', 'lineFocus', 'wideKeys'];
   const speeds = [25,40,50,60,70,75,80,90,100];
   const hands = {right:'Right hand', left:'Left hand', both:'Both hands'};
   const modes = {wait:'Wait for me', steady:'Keep the beat', rhythm:'Rhythm only'};
@@ -227,7 +227,7 @@ window.ETMStudio = (function () {
     const falling=c.options.view==='falling';
     const wrap=falling?view:node('div',undefined,parent,'pianoScroller');
     const rail=node('div',undefined,wrap,'keyRail');
-    rail.style.minWidth=(whites*38)+'px';
+    rail.style.minWidth=(whites*(c.options.keyboard?(c.options.wideKeys?76:54):38))+'px';
     if(falling) {
       wrap.classList.add('rollView');
       rail.append(coachCanvas);
@@ -253,6 +253,7 @@ window.ETMStudio = (function () {
       const key=btn(c.options.names?label:pitch%12===0?'C':'',null,keys,black?'blackKey':'whiteKey');
       c.keys.push(key);
       key.dataset.pitch=pitch;
+      key.dataset.noteName=label;
       key.style.left=(100*center/whites)+'%';
       key.style.width=(100*(black?.59:1)/whites)+'%';
       key.setAttribute('aria-label','Play '+label);
@@ -328,6 +329,52 @@ window.ETMStudio = (function () {
     }
   }
 
+  function keyboardPaging(c){
+    const {wrap,rail,whites}=c.rails||{};
+    if(!wrap||!rail||!c.options.keyboard)return;
+    const row=node('div',undefined,null,'studioKeyPaging');
+    row.setAttribute('role','group');row.setAttribute('aria-label','Show more piano keys');
+    wrap.before(row);
+    const scroll=direction=>{wrap.scrollLeft+=direction*Math.max(54,wrap.clientWidth-54);refresh()};
+    const previous=btn('‹ Lower keys',()=>scroll(-1),row,'quietButton');
+    const wider=btn('Wider keys',()=>{
+      if(coach!==c)return;
+      const from=rail.clientWidth,oldScroll=wrap.scrollLeft;
+      c.options.wideKeys=!c.options.wideKeys;
+      rail.style.minWidth=(whites*(c.options.wideKeys?76:54))+'px';
+      wrap.scrollLeft=oldScroll*rail.clientWidth/Math.max(1,from);
+      wider.setAttribute('aria-pressed',String(!!c.options.wideKeys));
+      c.keepPractice=true;pieceBookmarkSave(c);refresh();paintCoach();
+    },row,'quietButton');
+    wider.setAttribute('aria-pressed',String(!!c.options.wideKeys));
+    const next=btn('Higher keys ›',()=>scroll(1),row,'quietButton');
+    function refresh(){
+      if(!row.isConnected){observer?.disconnect();return}
+      const overflow=wrap.scrollWidth-wrap.clientWidth;
+      previous.hidden=next.hidden=overflow<2;
+      previous.disabled=wrap.scrollLeft<2;
+      next.disabled=wrap.scrollLeft>=overflow-2;
+    }
+    const observer=typeof ResizeObserver==='function'?new ResizeObserver(refresh):null;
+    observer?.observe(wrap);wrap.addEventListener('scroll',refresh,{passive:true});
+    requestAnimationFrame(refresh);
+  }
+  function sheetLabels(c,view,advanced){
+    const controls=view.querySelector('.sheetPageOptions');
+    if(!controls)return;
+    const toggle=btn('Note names',()=>{
+      if(coach!==c)return;
+      c.options.names=!c.options.names;
+      c.keepPractice=true;pieceBookmarkSave(c);
+      refresh();
+      for(const key of c.keys||[])key.textContent=c.options.names?key.dataset.noteName:+key.dataset.pitch%12===0?'C':'';
+      const original=advanced.querySelector('[aria-label="Note names"]');if(original)original.checked=c.options.names;
+      paintCoach();
+    },controls,'quietButton sheetNoteNames');
+    function refresh(){toggle.setAttribute('aria-pressed',String(!!c.options.names));toggle.title=c.options.names?'Hide letter names on the sheet':'Show letter names on the sheet'}
+    refresh();
+  }
+
   function layout(c,a,view,controls,grid) {
     if(c.options.view==='sheet')a.classList.add('sheetStudio');
     const banner=node('div',undefined,a,'studioBanner');
@@ -377,6 +424,8 @@ window.ETMStudio = (function () {
     const drum=a.querySelector('.bigDrum'), keys=a.querySelector('.pianoScroller');
     if(drum)stage.append(drum);
     if(keys)stage.append(keys);
+    keyboardPaging(c);
+    if(c.options.view==='sheet')sheetLabels(c,view,advanced);
     stage.append(a.querySelector('.studyTracking'));
     const played=c.options.hand;
     if(!c.groups.length) {

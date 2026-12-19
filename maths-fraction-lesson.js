@@ -27,6 +27,7 @@
   };
   const art=[['shells','crate','🐚'],['gems','pouch','💎'],['pebbles','tray','🪨'],['stars','box','⭐'],['beads','cup','🟣']];
   const guestPool=pools.Tommy;
+  const orderPoolSize=profile=>(Object.hasOwn(pools,profile)?pools[profile]:guestPool).length/4;
   function roundExamples(profile,round){
     const pool=Object.hasOwn(pools,profile)?pools[profile]:guestPool;
     return Array.from({length:4},(_,i)=>{
@@ -100,7 +101,7 @@
     const ongoing=previous&&!previous.complete&&!options.fresh&&!(previous.at===0&&previous.step==='start')?previous:null;
     let round=ongoing?.round??(previous?(previous.round+1)%1024:0);
     let order=roundExamples(options.profile,round);
-    let at=ongoing?.at??0,step=ongoing?.step??'start',picked=new Set((ongoing?.picked||[]).filter(n=>n<(order[at]?.parts||0))),
+    let at=ongoing?.at??(options.review?2:0),step=ongoing?.step??(options.review?'size':'start'),picked=new Set((ongoing?.picked||[]).filter(n=>n<(order[at]?.parts||0))),
       helped=ongoing?.helped===true,solved=ongoing?.solved??0,independent=ongoing?.independent??0,
       status='',tone='',canContinue=ongoing?.canContinue===true;
     const targetUnit=()=>order[at].whole/order[at].parts;
@@ -133,7 +134,7 @@
         put(p,'p','A fraction of a number is a share of the whole. Divide to find one equal group; multiply to count the groups you need.');
         put(p,'p',independent+' of '+solved+' challenges solved without a hint or retry.','efNote');
         const actions=put(p,'div','','efActions');
-        button(actions,'Finish lesson',()=>{save(true);options.finish?.({skill:'fractions-of-a-quantity',solved,independent,total:order.length-2})},true);
+        button(actions,'Finish lesson',()=>{save(true);options.finish?.({visual:true,attempted:solved>0,independent:independent===order.length-2,round,period:orderPoolSize(options.profile),review:!!options.review})},true);
         button(actions,'Try new challenges',()=>{
           round=(round+1)%1024;order=roundExamples(options.profile,round);
           at=2;solved=0;independent=0;startProblem();
