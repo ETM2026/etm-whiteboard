@@ -279,23 +279,39 @@ function learningVisualHome(){
    learningCard(grid,icon,title,copy,()=>learningVisualOpen(key),tint);
  }
 }
-function learningVisualOpen(key,back=learningVisualHome){
+// Always prefer this tab’s latest fraction bookmark after a failed storage write.
+const fractionBookmarks=new Map();
+function learningVisualOpen(key,back=learningVisualHome,fresh=false){
  const item=visualMathsCatalog[key];
  const render=key==='fractions'?window.ETMFractionLesson:window.ETMVisualLessons?.[key]?.render;
  if(!item||typeof render!=='function'){learningVisualHome();return}
  const a=learningPage(item[1],'maths',back);
  const name=learningName(),profile=['Emily','Tommy','Matthew'].includes(name)?name:'Guest';
  const model=node('div',undefined,a,'etmVisualLessonMount');
- render(model,{profile,finish:()=>{
+ const actor=accessSession;
+ const bookmarkKey=key==='fractions'&&profile!=='Guest'&&actor?.role==='child'&&actor.name===name&&sessionValid(actor)
+   ?'etmFractionLessonV1:'+actor.family+':'+name:null;
+ let bookmark;
+ if(bookmarkKey){
+   bookmark=fractionBookmarks.get(bookmarkKey);
+   if(!bookmark)try{bookmark=JSON.parse(localStorage.getItem(bookmarkKey)||'null')}catch{}
+ }
+ const save=bookmarkKey?entry=>{
+   if(actor!==accessSession||!sessionValid(actor)||!model.isConnected)return;
+   fractionBookmarks.set(bookmarkKey,entry);
+   try{localStorage.setItem(bookmarkKey,JSON.stringify(entry));}catch{/* same-tab resume remains available */}
+ }:undefined;
+ render(model,{profile,resume:bookmark,fresh,save,finish:()=>{
    if(!model.isConnected)return;
    const done=learningPage('You explored '+item[1].toLowerCase()+'.','maths',back);
    node('p','You can play again or learn something else. This lesson isn’t scored.',done,'lIntro');
-   btn('Play again',()=>learningVisualOpen(key,back),done,'primaryButton');
+   btn('Play again',()=>learningVisualOpen(key,back,key==='fractions'),done,'primaryButton');
    btn('Choose another lesson',learningVisualHome,done,'quietButton');
    if(key!=='fractions'&&profile!=='Matthew'){
      btn('Try questions on this skill',key==='times'?ttHome:()=>learningPracticeSetup(key),done,'quietButton');
    }
  }});
+ if(bookmarkKey)btn('Start a new example',()=>learningVisualOpen(key,back,true),a,'quietButton');
 }
 function learningPracticeSetup(initialTopic){
  const skills={

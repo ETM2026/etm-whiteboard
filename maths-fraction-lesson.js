@@ -1,16 +1,49 @@
 /* ETM Learn by Playing: concrete fraction-of-a-quantity lesson. */
 (function(){
   'use strict';
-  const examples=[
-    {whole:80,parts:8,take:3,what:'shells',group:'crate',icon:'🐚',guided:true},
-    {whole:20,parts:10,take:4,what:'gems',group:'pouch',icon:'💎',guided:true},
-    {whole:42,parts:6,take:5,what:'pebbles',group:'tray',icon:'🪨'},
-    {whole:56,parts:7,take:3,what:'stars',group:'box',icon:'⭐'},
-    {whole:36,parts:4,take:3,what:'beads',group:'tray',icon:'🟣'},
-    {whole:54,parts:9,take:4,what:'gems',group:'pouch',icon:'💎'},
-    {whole:48,parts:8,take:5,what:'pebbles',group:'tray',icon:'🪨'},
-    {whole:35,parts:5,take:2,what:'shells',group:'crate',icon:'🐚'}
-  ];
+  // Keep the original worked examples in the first round, then change both
+  // models and independent questions. All totals have exact whole shares.
+  const pools={
+    Emily:[
+      [80,8,3],[20,10,4],[42,6,5],[56,7,3],
+      [36,4,3],[54,9,4],[48,8,5],[35,5,2],
+      [45,5,3],[72,9,5],[64,8,3],[28,4,3],
+      [30,10,7],[32,4,3],[50,5,4],[24,6,5],
+      [40,5,2],[63,7,4],[16,8,3],[60,10,7],
+      [36,6,5],[70,10,6],[24,3,2],[55,5,2],
+      [56,8,5],[27,9,4],[40,4,3],[45,9,7],
+      [28,7,5],[80,10,3],[54,6,2],[32,8,5]
+    ],
+    Tommy:[
+      [8,2,1],[9,3,2],[12,4,3],[10,2,1],
+      [12,3,2],[8,4,3],[6,2,1],[15,3,2],
+      [16,4,3],[4,2,1],[6,3,2],[20,4,3],
+      [14,2,1],[18,3,2],[24,4,3],[16,2,1]
+    ],
+    Matthew:[
+      [4,2,1],[6,2,1],[8,2,1],[2,2,1],
+      [9,3,1],[6,3,1],[3,3,1],[12,3,1]
+    ]
+  };
+  const art=[['shells','crate','🐚'],['gems','pouch','💎'],['pebbles','tray','🪨'],['stars','box','⭐'],['beads','cup','🟣']];
+  const guestPool=pools.Tommy;
+  function roundExamples(profile,round){
+    const pool=Object.hasOwn(pools,profile)?pools[profile]:guestPool;
+    return Array.from({length:4},(_,i)=>{
+      const index=(round*4+i)%pool.length,[whole,parts,take]=pool[index];
+      const [what,group,icon]=art[index%art.length];
+      return {whole,parts,take,what,group,icon,guided:i<2};
+    });
+  }
+  const stages=new Set(['start','one','many','size','select','total','solved','end']);
+  function resume(raw){
+    if(!raw||raw.v!==1||!Number.isInteger(raw.round)||raw.round<0||raw.round>=1024)return null;
+    if(raw.complete===true)return {round:raw.round,complete:true};
+    if(!Number.isInteger(raw.at)||raw.at<0||raw.at>4||!stages.has(raw.step)||(raw.at===4)!==(raw.step==='end'))return null;
+    if(!Array.isArray(raw.picked)||raw.picked.length>10||raw.picked.some(n=>!Number.isInteger(n)||n<0||n>9))return null;
+    if(![raw.solved,raw.independent].every(n=>Number.isInteger(n)&&n>=0&&n<=2)||raw.independent>raw.solved)return null;
+    return raw;
+  }
   const plural=(n,one,many=one+'s')=>n+' '+(n===1?one:many);
   const CSS=`
 .etmFrac{--ink:#193449;--muted:#35546a;--edge:#b9d1da;--soft:#edf6f8;--accent:#0e5e62;--selected:#dbf5e7;max-width:760px;margin:12px auto;color:var(--ink);font:inherit}
@@ -63,18 +96,26 @@
     }
     const box=put(parent,'section','','etmFrac');
     box.setAttribute('aria-label','Fraction cargo lesson');
-    const order=[examples[0],examples[1],...examples.slice(2,4)];
-    let at=0, step='start', picked=new Set(), helped=false, solved=0, independent=0, status='', tone='', canContinue=false;
+    const previous=resume(options.resume);
+    const ongoing=previous&&!previous.complete&&!options.fresh&&!(previous.at===0&&previous.step==='start')?previous:null;
+    let round=ongoing?.round??(previous?(previous.round+1)%1024:0);
+    let order=roundExamples(options.profile,round);
+    let at=ongoing?.at??0,step=ongoing?.step??'start',picked=new Set((ongoing?.picked||[]).filter(n=>n<(order[at]?.parts||0))),
+      helped=ongoing?.helped===true,solved=ongoing?.solved??0,independent=ongoing?.independent??0,
+      status='',tone='',canContinue=ongoing?.canContinue===true;
     const targetUnit=()=>order[at].whole/order[at].parts;
+    // Small local bookmark only. The host can keep it in memory when the
+    // browser refuses saves; the lesson never reads/writes progress records.
+    const save=(complete=false)=>options.save?.(complete?{v:1,round,complete:true}:{v:1,round,at,step,picked:[...picked],helped,solved,independent,canContinue});
 
     function startProblem(){
-      step=order[at].guided?'start':'size';picked=new Set();helped=false;status='';tone='';canContinue=false;draw();
+      step=order[at].guided?'start':'size';picked=new Set();helped=false;status='';tone='';canContinue=false;save();draw();
     }
     function setStep(next,keep=false){
-      step=next;if(!keep)picked.clear();status='';tone='';canContinue=false;draw();
+      step=next;if(!keep)picked.clear();status='';tone='';canContinue=false;save();draw();
     }
     function next(){
-      at++;if(at===order.length){step='end';draw();return}startProblem();
+      at++;if(at===order.length){step='end';save();draw();return}startProblem();
     }
     function afterSolve(){
       if(!order[at].guided){solved++;if(!helped)independent++}
@@ -92,9 +133,9 @@
         put(p,'p','A fraction of a number is a share of the whole. Divide to find one equal group; multiply to count the groups you need.');
         put(p,'p',independent+' of '+solved+' challenges solved without a hint or retry.','efNote');
         const actions=put(p,'div','','efActions');
-        button(actions,'Finish lesson',()=>options.finish?.({skill:'fractions-of-a-quantity',solved,independent,total:order.length-2}),true);
-        button(actions,'Play with new amounts',()=>{
-          order.splice(2,2,...(order[2]===examples[2]?examples.slice(4,6):order[2]===examples[4]?examples.slice(6,8):examples.slice(2,4)));
+        button(actions,'Finish lesson',()=>{save(true);options.finish?.({skill:'fractions-of-a-quantity',solved,independent,total:order.length-2})},true);
+        button(actions,'Try new challenges',()=>{
+          round=(round+1)%1024;order=roundExamples(options.profile,round);
           at=2;solved=0;independent=0;startProblem();
         });return;
       }
@@ -194,17 +235,17 @@
               else show(n===unit?'That’s one share. You picked '+take+'. Add '+take+' lots of '+unit+'.':'Your '+take+' picked '+piece+' are equal. Try '+Array(take).fill(unit).join(' + ')+'.','try');
               input.select();return;
             }
-            if(step==='size'){canContinue=true;status='Yes. Every '+group+' has '+unit+' '+what+'.';tone='good';draw()}
+            if(step==='size'){canContinue=true;status='Yes. Every '+group+' has '+unit+' '+what+'.';tone='good';save();draw()}
             else afterSolve();
           });
           button(actions,'Need a clue?',()=>{helped=true;show(step==='size'?'One share: '+whole+' ÷ '+parts+'. Which number times '+parts+' gives '+whole+'?':'Each selected '+group+' has '+unit+'. Use '+Array(take).fill(unit).join(' + ')+'.','try')});
         }else button(actions,'Now pick '+take+' shares',()=>setStep('select'),true);
       }
-      if(step==='solved')button(actions,at===0?'Try with 20':at===order.length-1?'See what I learned':at===1?'Start my challenge':'Next challenge',next,true);
+      if(step==='solved')button(actions,at===0?'Build another example':at===order.length-1?'See what I learned':at===1?'Start my challenge':'Next challenge',next,true);
       if(step==='size'||step==='total'||step==='select')put(p,'p','No clock. Take your time.','efNote');
 
       function show(message,state){
-        status=message;tone=state;response.textContent=message;response.dataset.state=state;response.hidden=false;
+        status=message;tone=state;save();response.textContent=message;response.dataset.state=state;response.hidden=false;
       }
       function paintCell(cell,i){
         const selected=picked.has(i);
@@ -222,10 +263,11 @@
         tape.setAttribute('aria-label','Bar divided into '+parts+' equal parts; '+plural(picked.size,'part')+' picked');
         childStatus.textContent=plural(picked.size,'equal part')+' picked.';
         if(tone==='try')show('','');
-        paintEquation();onward.disabled=picked.size!==target;
+        save();paintEquation();onward.disabled=picked.size!==target;
       }
       prompt.focus({preventScroll:true});
     }
-    startProblem();
+    if(!ongoing)save();
+    draw();
   };
 })();
