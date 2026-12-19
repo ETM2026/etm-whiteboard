@@ -445,3 +445,11 @@ body:has(.tradeCard) .roomBreadcrumb{margin-bottom:4px}
 .studioKeyPaging[hidden]{display:none}
 .studioKeyPaging button{min-height:44px;margin:0;padding:6px 10px}.studioKeyPaging button[hidden]{display:none}.studioKeyPaging [aria-pressed=true]{background:#e2f1e9;color:#164e4d}
 .studioStage .coachKeyboard button:focus-visible{z-index:3;outline:3px solid #be711c;outline-offset:-4px}
+
+.learningV2 .etmActivityShelf{margin:18px 0 22px}
+.learningV2 .etmActivityShelf h2{margin:0 0 8px;color:#263e48;font-size:1.25rem}
+.etmActivityGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.learningV2 .etmActivityTile{display:flex;align-items:center;gap:8px;min-height:60px;margin:0;padding:9px 10px;border:1px solid #93b7b0;border-radius:14px;background:#edf7f4;color:#21434b;text-align:left;text-transform:none;letter-spacing:normal;white-space:normal}
+.etmActivityTile span{flex:none;font-size:1.35rem}
+.etmActivityTile strong{font-size:clamp(.88rem,3.6vw,1.15rem);line-height:1.15;overflow-wrap:anywhere}
+@media(min-width:740px){.etmActivityGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}}

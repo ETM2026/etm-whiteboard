@@ -165,7 +165,11 @@ function childStartStyle(){
 .etmChildStart .etmStartLinks button{display:flex;align-items:center;justify-content:flex-start;gap:8px;white-space:normal;word-break:normal;overflow-wrap:anywhere;line-height:1.2;background:#fff;border:1px solid var(--start-edge);border-radius:12px;color:inherit;padding:8px 10px;text-align:left;text-transform:none;letter-spacing:normal}
 .etmChildStart .etmStartLinks button strong{font-size:.94rem;font-weight:750}
 .etmChildStart .etmStartLinks button span{font-size:1.25rem;flex:none}
-.etmChildStart .etmStartAll{justify-self:start;min-height:44px;color:inherit;padding:8px 10px}
+.etmChildStart .etmStartAll{display:grid;grid-template-columns:52px minmax(0,1fr) 24px;align-items:center;gap:12px;width:100%;min-height:66px;padding:8px 12px;border:2px solid currentColor;border-radius:17px;background:#fff;color:inherit;text-align:left;text-transform:none;letter-spacing:normal;white-space:normal}
+.etmChildStart .etmStartAll strong{display:block;font-size:clamp(1.05rem,3.8vw,1.35rem);line-height:1.2}
+.etmChildStart .etmStartAll .etmBrowseIcon{display:grid;place-items:center;min-height:42px;border-radius:10px;background:var(--start-bg);font-size:24px}
+.etmChildStart .etmStartAll .etmBrowseArrow{font-size:22px}
+@media(max-width:350px){.etmChildStart .etmStartAll{grid-template-columns:44px minmax(0,1fr) 18px;gap:8px}}
 .etmChildStart .etmStartTalk{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap;margin:0}
 .etmChildMore{box-sizing:border-box;padding:0 8px;max-width:100%;color:#21474c;text-align:left}
 .etmChildMore summary{display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:750}
@@ -218,6 +222,13 @@ home=function(){
   const prefer=name==='Matthew'?[[first.button===count?math:count,'🔢',first.button===count?'Try a number':'Watch and count'],[pairs,'🃏','Match pictures']]
     :name==='Tommy'?[[first.button===read?math:read,first.button===read?'🔢':'📖',first.button===read?'Do maths':freshRead],[pairs,'🃏','Match pictures']]
     :[[first.button===math?fraction:math,first.button===math?'◒':'🔢',first.button===math?'Fractions':'Maths practice'],[piano,'🎹',piano?.querySelector('strong')?.textContent||'My piano']];
+  if(all){
+    all.classList.add('etmStartAll');all.textContent='';
+    node('span','▦',all,'etmBrowseIcon').setAttribute('aria-hidden','true');
+    node('strong','All activities',all);
+    node('span','→',all,'etmBrowseArrow').setAttribute('aria-hidden','true');
+    hero.append(all);
+  }
   const links=node('div',undefined,hero,'etmStartLinks');
   const entries=prefer.filter(([target])=>target&&target!==first.button);
   for(const [target,icon,label] of entries){
@@ -228,11 +239,10 @@ home=function(){
     if(!guard())return;
     if(!window.speechSynthesis||typeof SpeechSynthesisUtterance==='undefined'){status.textContent='Audio is not available on this device. Choose the large button to start.';return}
     const title=action.querySelector('strong')?.textContent||'the large button';
-    learningSpeak('Start with '+title+'. Or choose '+entries.map(([, ,label])=>label).join(' or ')+'.');
+    learningSpeak('Start with '+title+'. Tap All activities to choose something else.');
   },firstHead,'etmStartHear');
-  if(all){all.classList.add('etmStartAll');hero.append(all)}
   const more=node('details',undefined,a,'etmChildMore');
-  node('summary','More in my room',more);
+  node('summary','Room shortcuts',more);
   for(const el of [...a.children])if(el!==hero&&el!==more)more.append(el);
   if(returning){
     const title=club.querySelector('.pageHeading h1');

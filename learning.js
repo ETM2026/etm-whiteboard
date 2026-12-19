@@ -63,7 +63,39 @@ function learningHome(){
  if(child){updateCoinBadge();return}
  learningActivityLinks(a);
 }
-function learningAllActivities(){const a=learningPage('All activities','home',home);learningActivityLinks(a)}
+function learningAllActivities(){
+ const a=learningPage('All activities','activities',home);
+ node('p','Pick something to learn, play or make.',a,'lIntro');
+ function shelf(title,items){
+   const section=node('section',undefined,a,'etmActivityShelf');
+   node('h2',title,section);
+   const cards=node('div',undefined,section,'etmActivityGrid');
+   for(const [icon,label,action] of items){
+     const card=btn('',()=>{
+       action();
+       if(!a.isConnected&&backTo===home)backTo=learningAllActivities;
+     },cards,'etmActivityTile');
+     node('span',icon,card).setAttribute('aria-hidden','true');
+     node('strong',label,card);
+   }
+ }
+ shelf('Learn',[
+   ['🔢','Maths',learningMath],['📖','Reading',readRoom],['🎹','Music',musicRoom],
+   ['🌍','Geography',()=>learningSubject('geography')],['🔬','Science',()=>learningSubject('science')],
+   ['🧭','Today’s adventure',learningToday]
+ ]);
+ shelf('Play & make',[
+   ['🎮','Games & races',learningPlayTogether],['✏️','Whiteboard',openWhiteboard],
+   ['📝','Make a story',()=>launch('story')],['🎅','Santa’s List',santaRoom]
+ ]);
+ const links=node('div',undefined,a,'lQuickLinks');
+ btn('🌱 My progress',learningProgress,links,'quietButton');
+ btn('💌 From Dad',()=>launch('messages'),links,'quietButton');
+ if(dadUnlocked())btn('Dad’s space',parentRoom,links,'quietButton');
+ const title=club.querySelector('.pageHeading h1');
+ if(title){title.tabIndex=-1;title.focus({preventScroll:true})}
+ updateCoinBadge();
+}
 function learningActivityLinks(a){
  btn('Today’s adventure',learningToday,a,'quietButton');
  var grid=node('div',undefined,a,'lSubjectGrid');[['🔢','Maths','Make numbers make sense',learningMath,'peach'],['📚','Reading','Words, sounds and stories',readRoom,'blue'],['🎹','Music','Listen, read and play',musicRoom,'lilac'],['🌍','Geography','Maps, oceans and journeys',function(){learningSubject('geography')},'mint'],['🔬','Science','Predict, explore and discover',function(){learningSubject('science')},'yellow'],['🏆','Games & competitions','Play, race and cheer each other on',learningPlayTogether,'pink']].forEach(function(c){learningCard(grid,c[0],c[1],c[2],c[3],c[4])});
