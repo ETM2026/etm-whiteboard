@@ -1,43 +1,375 @@
 ---
 layout: null
 ---
-{%- comment -%}Generate the standalone simulator from its unchanged Rev66 base. The small, exact replacements below are the approved joystick changes.{%- endcomment -%}{%- capture sim -%}{% include killybegs-rev66-base.html %}{%- endcapture -%}{%- capture original -%}
-const littleStick={x:0,y:0,pointer:null,held:0};
+{%- comment -%}Generate the standalone simulator from its unchanged Rev66 base. Covers the steering and harbour-polish releases.{%- endcomment -%}{%- capture sim -%}{% include killybegs-rev66-base.html %}{%- endcapture -%}{%- capture original -%}<!doctype html><html lang="en-IE"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover"><title>Killybegs Fishing Simulator</title><style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#152b30;color:#fcf9ec;font-family:"Segoe UI",Arial,sans-serif}#scene,#overlay{position:absolute;inset:0;width:100%;height:100%;display:block}#overlay{pointer-events:none}.top{position:absolute;top:20px;left:24px;right:24px;display:flex;align-items:center;justify-content:space-between;pointer-events:none}.brand,.tools,.mission,.telemetry,.controls,.hint{border:1px solid #eff7e538;background:rgba(15,36,40,.9);box-shadow:0 3px 16px #091c2322}.brand{display:flex;align-items:center;gap:12px;padding:9px 15px 9px 11px;border-radius:5px}.emblem{width:32px;height:35px;border:1px solid #c6cfaf79;display:grid;place-items:center;color:#eacb87;font-family:Georgia,serif;font-size:25px}.eyebrow,.caption,small,.tools button{font-family:Consolas,"Courier New",monospace;letter-spacing:.14em;font-weight:bold;font-size:10px}.eyebrow{color:#d8c399}.brand strong{font-family:Georgia,serif;font-size:20px;letter-spacing:.015em;font-weight:normal;display:block;margin-top:1px}.tools{display:flex;border-radius:5px;overflow:hidden;align-items:center;pointer-events:auto}.tools button,.controls button{background:none;color:#e6eee2;border:0;cursor:pointer}.tools button{padding:11px 13px;font-size:10px;letter-spacing:.06em}.tools button+button{border-left:1px solid #c5d7cd39}.tools button.on,.tools button:hover,.controls button:hover{color:#f9d79a;background:#cdd4b31e}.mission{position:absolute;left:24px;bottom:51px;padding:14px 18px 13px 17px;width:300px;border-radius:4px;border-left:3px solid #d7ae67}.mission h2{font-family:Georgia,serif;font-size:23px;margin:4px 0 6px;font-weight:normal}.mission p{font-size:12px;line-height:1.45;color:#dee4da;margin:0}.telemetry{position:absolute;right:24px;bottom:51px;display:flex;padding:11px 14px;gap:17px;border-radius:4px}.telemetry span{display:block;font-size:23px;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.telemetry small,.caption{color:#c7d6c9;font-size:9px;letter-spacing:.085em}.controls{display:flex;position:absolute;bottom:0;left:0;right:0;align-items:center;justify-content:center;gap:22px;height:35px;border-width:1px 0 0;background:#14292cf5;font-size:11px;color:#d3e2d9}.controls kbd{font-family:Consolas,monospace;color:#f1dbad}.controls button{font-size:11px;padding:5px}.bridge .telemetry{display:none}.bridge .mission{left:24px;bottom:auto;top:93px;width:255px;padding:10px 13px}.bridge .mission h2{font-size:18px}.bridge .mission p{font-size:11px}.hint{position:absolute;left:50%;top:15%;transform:translateX(-50%);padding:10px 16px;border-radius:4px;text-align:center;display:none}.modal{position:absolute;inset:0;background:#0d2229aa;display:grid;place-items:center;z-index:5}.sheet{max-width:475px;background:#19363a;padding:31px;border:1px solid #93a395;border-radius:7px;box-shadow:0 20px 60px #001a}.sheet h1{font:32px Georgia,serif;margin:8px 0 14px}.sheet p{line-height:1.55;font-size:14px}.sheet button{font:600 14px "Segoe UI",sans-serif;background:#e7c48a;color:#1d3634;border:0;border-radius:3px;padding:10px 15px;cursor:pointer}button:focus-visible{outline:2px solid #f7d588;outline-offset:-2px}[hidden]{display:none!important}@media(max-width:850px){.top{left:12px;right:12px;top:12px}.controls{gap:8px}.telemetry{right:12px;gap:10px}.mission{left:12px;width:250px}.brand strong{font-size:17px}}
+{% endcapture -%}{%- capture corrected -%}<!doctype html><html lang="en-IE"><head><meta charset="UTF-8"><script defer src="crew-voice.js?v=20261220-1"></script><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover"><title>Killybegs Fishing Simulator</title><style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#152b30;color:#fcf9ec;font-family:"Segoe UI",Arial,sans-serif}#scene,#overlay{position:absolute;inset:0;width:100%;height:100%;display:block}#overlay{pointer-events:none}.top{position:absolute;top:20px;left:24px;right:24px;display:flex;align-items:center;justify-content:space-between;pointer-events:none}.brand,.tools,.mission,.telemetry,.controls,.hint{border:1px solid #eff7e538;background:rgba(15,36,40,.9);box-shadow:0 3px 16px #091c2322}.brand{display:flex;align-items:center;gap:12px;padding:9px 15px 9px 11px;border-radius:5px}.emblem{width:32px;height:35px;border:1px solid #c6cfaf79;display:grid;place-items:center;color:#eacb87;font-family:Georgia,serif;font-size:25px}.eyebrow,.caption,small,.tools button{font-family:Consolas,"Courier New",monospace;letter-spacing:.14em;font-weight:bold;font-size:10px}.eyebrow{color:#d8c399}.brand strong{font-family:Georgia,serif;font-size:20px;letter-spacing:.015em;font-weight:normal;display:block;margin-top:1px}.tools{display:flex;border-radius:5px;overflow:hidden;align-items:center;pointer-events:auto}.tools button,.controls button{background:none;color:#e6eee2;border:0;cursor:pointer}.tools button{padding:11px 13px;font-size:10px;letter-spacing:.06em}.tools button+button{border-left:1px solid #c5d7cd39}.tools button.on,.tools button:hover,.controls button:hover{color:#f9d79a;background:#cdd4b31e}.mission{position:absolute;left:24px;bottom:51px;padding:14px 18px 13px 17px;width:300px;border-radius:4px;border-left:3px solid #d7ae67}.mission h2{font-family:Georgia,serif;font-size:23px;margin:4px 0 6px;font-weight:normal}.mission p{font-size:12px;line-height:1.45;color:#dee4da;margin:0}.telemetry{position:absolute;right:24px;bottom:51px;display:flex;padding:11px 14px;gap:17px;border-radius:4px}.telemetry span{display:block;font-size:23px;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.telemetry small,.caption{color:#c7d6c9;font-size:9px;letter-spacing:.085em}.controls{display:flex;position:absolute;bottom:0;left:0;right:0;align-items:center;justify-content:center;gap:22px;height:35px;border-width:1px 0 0;background:#14292cf5;font-size:11px;color:#d3e2d9}.controls kbd{font-family:Consolas,monospace;color:#f1dbad}.controls button{font-size:11px;padding:5px}.bridge .telemetry{display:none}.bridge .mission{left:24px;bottom:auto;top:93px;width:255px;padding:10px 13px}.bridge .mission h2{font-size:18px}.bridge .mission p{font-size:11px}.hint{position:absolute;left:50%;top:15%;transform:translateX(-50%);padding:10px 16px;border-radius:4px;text-align:center;display:none}.modal{position:absolute;inset:0;background:#0d2229aa;display:grid;place-items:center;z-index:5}.sheet{max-width:475px;background:#19363a;padding:31px;border:1px solid #93a395;border-radius:7px;box-shadow:0 20px 60px #001a}.sheet h1{font:32px Georgia,serif;margin:8px 0 14px}.sheet p{line-height:1.55;font-size:14px}.sheet button{font:600 14px "Segoe UI",sans-serif;background:#e7c48a;color:#1d3634;border:0;border-radius:3px;padding:10px 15px;cursor:pointer}button:focus-visible{outline:2px solid #f7d588;outline-offset:-2px}[hidden]{display:none!important}@media(max-width:850px){.top{left:12px;right:12px;top:12px}.controls{gap:8px}.telemetry{right:12px;gap:10px}.mission{left:12px;width:250px}.brand strong{font-size:17px}}
+{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%}  if(dolphinsVisible()){dolphinRig();draw('dolphins',0,0,0)}
+  if(isTied()){harbourRig();draw('lines',0,0,0);if(sim.phase===2)draw('hose',0,0,0)}
+  for(const k of isPaula()?[(sim.view==='bridge'||sim.view==='cabin')?'paulaFore':'paula']:sim.view==='bridge'?['fore']:['boat','trim'])draw(k,sim.x,sim.heave,sim.z)
+{% endcapture -%}{%- capture corrected -%}  if(dolphinsVisible()){dolphinRig();draw('dolphins',0,0,0)}
+  if(isTied()){harbourRig();draw('lines',0,0,0);if(isPaula()&&sim.phase===2)draw('hose',0,0,0)}
+  for(const k of isPaula()?[(sim.view==='bridge'||sim.view==='cabin')?'paulaFore':'paula']:sim.view==='bridge'?['fore']:['boat','trim'])draw(k,sim.x,sim.heave,sim.z)
+{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%} cables('lines',laid,.064,[161,139,94]);
+ if(!isPaula()){const [bx,bz]=townPoint(-3.5,-12);cables('hose',[[[bx,4.1,bz],[bx+.8,3.05,bz],hull(side*3.32,2.46,3),hull(side*1.6,2.45,2)]],.14,[55,62,62]);return;}cables('hose',[[[-11.32,3.91,26.4],[-12.1,3.28,27.3],[-14.12,2.94,sim.z+2.9*sign],[-16,2.91,sim.z+3.7*sign],hull(side*3.48,2.68,3.9),hull(side*2.7,2.88,3.5),hull(side*1.4,2.75,2.8),hull(side*.3,2.28,2.1)]],.145,[46,60,55]);}
+ function cables(key,paths,rad,color){let vertices=[];for(const path of paths){for(let i=1;i<path.length;i++){
+{% endcapture -%}{%- capture corrected -%} cables('lines',laid,.064,[161,139,94]);
+ if(!isPaula())return;cables('hose',[[[-11.32,3.91,26.4],[-12.1,3.28,27.3],[-14.12,2.94,sim.z+2.9*sign],[-16,2.91,sim.z+3.7*sign],hull(side*3.48,2.68,3.9),hull(side*2.7,2.88,3.5),hull(side*1.4,2.75,2.8),hull(side*.3,2.28,2.1)]],.145,[46,60,55]);}
+ function cables(key,paths,rad,color){let vertices=[];for(const path of paths){for(let i=1;i<path.length;i++){
+{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%}  if (sim.phase === 5) return ['01 / DEPARTURE',isPaula()?'Cast off at Landing Pier':'Cast off at Town Pier','Press F to let go. Take the empty boat to the fishing ground shown on the chart.'];
+  if (sim.phase === 1) return ['05 / LANDING','Connect the hose','Lines are fast. Press F to pump the hold into the tanker.'];
+  if (sim.phase === 2) return ['05 / LANDING','Pumping ashore',(sim.landingStart-sim.load).toFixed(1)+' t transferred. Press V to watch the waterline fall down the hull.'];
+  if (sim.phase === 3) return ['06 / TRIP COMPLETE',fmtCatch(sim.landingStart)+' ashore','Hold empty. Press F to cast off for another trip.'];
+{% endcapture -%}{%- capture corrected -%}  if (sim.phase === 5) return ['01 / DEPARTURE',isPaula()?'Cast off at Landing Pier':'Cast off at Town Pier','Press F to let go. Take the empty boat to the fishing ground shown on the chart.'];
+  if (sim.phase === 1) return isPaula()?['05 / LANDING','Connect the hose','Lines are fast. Press F to pump the hold into the tanker.']:['05 / LANDING','Unload to the quay','Lines are fast at Town Pier. Press F or tap Unload to land your catch.'];
+  if (sim.phase === 2) return ['05 / LANDING',isPaula()?'Pumping ashore':'Unloading to the quay',(sim.landingStart-sim.load).toFixed(1)+' t transferred. Press V to watch the waterline fall down the hull.'];
+  if (sim.phase === 3) return ['06 / TRIP COMPLETE',fmtCatch(sim.landingStart)+' ashore','Hold empty. Press F to cast off for another trip.'];
+{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%}  }
+  if (range() < 22) return ['04 / FINAL APPROACH','Make fast','Come parallel to the tanker. Select neutral, slow below 0.6 kn and press F for lines.'];
+  return ['04 / RETURN','Bring her alongside','Landing Pier bears '+bearingTo(BERTH)+'. Ease to dead slow before the berth.'];
+}
+
+let audio = null;
+{% endcapture -%}{%- capture corrected -%}  }
+  if (range() < 22) return ['04 / FINAL APPROACH','Make fast',(isPaula()?'Come parallel to the tanker.':'Come parallel to Town Pier.')+' Select neutral, slow below 0.6 kn and press F for lines.'];
+  return ['04 / RETURN','Bring her alongside',(isPaula()?'Landing Pier':'Town Pier')+' bears '+bearingTo(BERTH)+'. Ease to dead slow before the berth.'];
+}
+
+// Built-in engine texture: overlapping, damped combustion pulses and a filtered water bed.
+function dieselLoop66(context) {
+  const hz=16000, count=hz*4, pulses=120, buffer=context.createBuffer(1,count,hz), data=buffer.getChannelData(0);
+  let seed=414312;
+  const noise=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/2147483648-1;};
+  for(let n=0;n<pulses;n++){
+    const at=Math.round(n*count/pulses+noise()*35), force=(.84+.13*noise())*(n%2?.78:1);
+    let rough=0;
+    for(let i=0;i<2240;i++){
+      const t=i/hz;
+      rough+=(noise()-rough)*.11;
+      const body=.52*Math.exp(-t*39)*Math.sin(2*Math.PI*62*t)+.47*Math.exp(-t*68)*Math.sin(2*Math.PI*119*t)+.30*Math.exp(-t*115)*Math.sin(2*Math.PI*183*t)+.15*Math.exp(-t*146)*Math.sin(2*Math.PI*242*t);
+      const pressure=(body+.22*Math.exp(-t*112)*rough)*Math.min(1,i/25);
+      data[(at+i+count)%count]+=force*pressure;
+    }
+  }
+  let mean=0,peak=0;
+  for(const sample of data)mean+=sample/count;
+  for(const sample of data)peak=Math.max(peak,Math.abs(sample-mean));
+  for(let i=0;i<count;i++)data[i]=.82*(data[i]-mean)/Math.max(.01,peak);
+  return buffer;
+}
+let audio = null;
+{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%}      const context = new AudioContext();
+      const filter = context.createBiquadFilter();
+      const gain = context.createGain();
+      filter.type = 'lowpass';
+      filter.Q.value = .65;
+      filter.connect(gain).connect(context.destination);
+      gain.gain.value = 0;
+      const engine = context.createOscillator(), shaft = context.createOscillator();
+      engine.type = 'sawtooth';
+      shaft.type = 'sine';
+      engine.connect(filter); shaft.connect(filter); engine.start(); shaft.start();
+      const wind=context.createBufferSource(), windFilter=context.createBiquadFilter(), windGain=context.createGain();
+{% endcapture -%}{%- capture corrected -%}      const context = new AudioContext();
+      const filter = context.createBiquadFilter(), rumble = context.createBiquadFilter();
+      const gain = context.createGain();
+      filter.type = 'lowpass';filter.frequency.value=230;filter.Q.value=.52;
+      rumble.type='highpass';rumble.frequency.value=28;rumble.Q.value=.62;
+      rumble.connect(filter).connect(gain).connect(context.destination);
+      gain.gain.value = 0;
+      const engine=context.createBufferSource();
+      engine.buffer=dieselLoop66(context);engine.loop=true;engine.playbackRate.value=.75;
+      engine.connect(rumble);engine.start();
+      const wind=context.createBufferSource(), windFilter=context.createBiquadFilter(), windGain=context.createGain();
+{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%}      wind.connect(windFilter).connect(windGain).connect(context.destination);wind.start();
+      audio = {context, engine, shaft, filter, gain, windFilter, windGain};
+    }
+{% endcapture -%}{%- capture corrected -%}      wind.connect(windFilter).connect(windGain).connect(context.destination);wind.start();
+      const prop=context.createBufferSource(), propFilter=context.createBiquadFilter(), propGain=context.createGain();
+      prop.buffer=buffer;prop.loop=true;propFilter.type='bandpass';propFilter.frequency.value=205;propFilter.Q.value=.61;propGain.gain.value=0;
+      prop.connect(propFilter).connect(propGain).connect(context.destination);prop.start();
+      audio = {context, engine, filter, gain, windFilter, windGain, propFilter, propGain};
+    }
+{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%}    soundOn = !soundOn;
+    $('audio').textContent = soundOn ? 'Sound · on' : 'Sound · off';
+{% endcapture -%}{%- capture corrected -%}    soundOn = !soundOn;
+    if(!soundOn)stopCrewVoice();
+    $('audio').textContent = soundOn ? 'Sound · on' : 'Sound · off';
+{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%}  audio.windGain.gain.setTargetAtTime(live?outside*gust*(.17*(weather.force/12)**1.6+.045*weather.rain):0,time,.22);
+  audio.engine.frequency.setTargetAtTime(sim.rpm / 20, time, .12);
+  audio.shaft.frequency.setTargetAtTime(sim.phase===2||sim.transfer?(isPaula()?65:85):sim.rpm / 55, time, .12);
+  audio.filter.frequency.setTargetAtTime((sim.view === 'bridge' ? 165 : 320) + sim.rpm * .085, time, .12);
+  audio.gain.gain.setTargetAtTime(live ? .035 + Math.abs(sim.order)*.009 : 0, time, .08);
+}
+{% endcapture -%}{%- capture corrected -%}  audio.windGain.gain.setTargetAtTime(live?outside*gust*(.17*(weather.force/12)**1.6+.045*weather.rain):0,time,.22);
+  const rpm=Number.isFinite(sim.rpm)?sim.rpm:590;
+  const rev=clamp((rpm-540)/1040,0,1.3);
+  const paula=isPaula(), bridge=sim.view==='bridge', moving=clamp(Math.abs(sim.v)/Math.max(1,vessel.cruise),0,1);
+  const pumping=sim.phase===2||!!sim.transfer;
+  const wobble=.009*Math.sin(sim.t*1.41)+.005*Math.sin(sim.t*3.13);
+  audio.engine.playbackRate.setTargetAtTime((paula?.65:.78)+rev*(paula?.61:.75)+wobble,time,.28);
+  audio.filter.frequency.setTargetAtTime((bridge?191:249)+rev*118,time,.26);
+  audio.gain.gain.setTargetAtTime(live?(bridge?.76:1)*(.11+rev*.10):0,time,live?.25:.065);
+  audio.propFilter.frequency.setTargetAtTime((bridge?154:207)+moving*112+(pumping?54:0),time,.28);
+  audio.propGain.gain.setTargetAtTime(live?(bridge?.57:1)*(.043*moving**1.25+(pumping?.025:0))*(.96+.04*Math.sin(sim.t*4.3)):0,time,live?.28:.065);
+}
+{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%} for(let i=0;i<presets.length;i++){paintWeatherChoice(i);const choice=$('easySky'+i);
+  choice.onclick=()=>{selectPreset(i);littleSay(choice.getAttribute('aria-label'));showWeather(false);littleHud()};}
+ for(const [id,key,numeric] of [['wxForce','force',1],['wxSwell','swell',1],['wxSky','sky',0],['wxFrom','from',1],['wxVis','vis',1]]){
+{% endcapture -%}{%- capture corrected -%} for(let i=0;i<presets.length;i++){paintWeatherChoice(i);const choice=$('easySky'+i);
+  choice.onclick=()=>{selectPreset(i);littleSay('weather-'+i);showWeather(false);littleHud()};}
+ for(const [id,key,numeric] of [['wxForce','force',1],['wxSwell','swell',1],['wxSky','sky',0],['wxFrom','from',1],['wxVis','vis',1]]){
+{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%} cameras();refreshSky();traceWeatherGrid();softDep.fill(0);softRefl.fill(0);if(shore.active){fillBackground();drawPort56((id,key)=>renderMesh(key,false,id));weatherLight();softCtx.putImageData(softwareFrame.im,0,0);drawOverlay();
+ adaptSoft66(performance.now()-begin);return;}if(softBudgetWidth>=540){renderMesh('world',true);if(sim.view!=='bridge')renderMesh(isPaula()?'paula':'boat',true);}softDep.fill(0);fillBackground();renderMesh('world');extraActors((id,key)=>renderMesh(key,false,id));if(gearOut()&&!(sim.leg==='haul'&&sim.haulTime>=recoveryTime*.65)){towRig();renderMesh('tow');}if(dolphinsVisible()){dolphinRig();renderMesh('dolphins');}if(isTied()){harbourRig();renderMesh('lines');if(sim.phase===2)renderMesh('hose');}if(isPaula())renderMesh((sim.view==='bridge'||sim.view==='cabin')?'paulaFore':'paula');else if(sim.view==='bridge')renderMesh('fore');else{renderMesh('boat');renderMesh('trim');}weatherLight();softCtx.putImageData(softwareFrame.im,0,0);drawOverlay();adaptSoft66(performance.now()-begin);}
+
+{% endcapture -%}{%- capture corrected -%} cameras();refreshSky();traceWeatherGrid();softDep.fill(0);softRefl.fill(0);if(shore.active){fillBackground();drawPort56((id,key)=>renderMesh(key,false,id));weatherLight();softCtx.putImageData(softwareFrame.im,0,0);drawOverlay();
+ adaptSoft66(performance.now()-begin);return;}if(softBudgetWidth>=540){renderMesh('world',true);if(sim.view!=='bridge')renderMesh(isPaula()?'paula':'boat',true);}softDep.fill(0);fillBackground();renderMesh('world');extraActors((id,key)=>renderMesh(key,false,id));if(gearOut()&&!(sim.leg==='haul'&&sim.haulTime>=recoveryTime*.65)){towRig();renderMesh('tow');}if(dolphinsVisible()){dolphinRig();renderMesh('dolphins');}if(isTied()){harbourRig();renderMesh('lines');if(isPaula()&&sim.phase===2)renderMesh('hose');}if(isPaula())renderMesh((sim.view==='bridge'||sim.view==='cabin')?'paulaFore':'paula');else if(sim.view==='bridge')renderMesh('fore');else{renderMesh('boat');renderMesh('trim');}weatherLight();softCtx.putImageData(softwareFrame.im,0,0);drawOverlay();adaptSoft66(performance.now()-begin);}
+
+{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%} case 'hold':digits(p,'Fish hold',sim.load.toFixed(1)+' t',Math.round(pct*100)+'% of '+HOLD_CAPACITY+' t','Game draught   '+draught(sim.load).toFixed(2)+' m',pct,'#90d7bf');break;
+ case 'gear':digits(p,'Work deck',sim.net.toFixed(1)+' t','IN THE NET',sim.phase===2?'Pumping ashore':sim.leg==='shoot'?'Shooting':sim.leg==='tow'?'Towing':sim.leg==='haul'?'Hauling':'Gear aboard',sim.net/HOLD_CAPACITY,'#d9c786');break;
+ case 'depth':digits(p,'Simulated soundings',depth.toFixed(1)+' m','WATER DEPTH','Under keel   '+(depth-draught(sim.load)).toFixed(1)+' m',depth/45,'#86c6dd');break;
+{% endcapture -%}{%- capture corrected -%} case 'hold':digits(p,'Fish hold',sim.load.toFixed(1)+' t',Math.round(pct*100)+'% of '+HOLD_CAPACITY+' t','Game draught   '+draught(sim.load).toFixed(2)+' m',pct,'#90d7bf');break;
+ case 'gear':digits(p,'Work deck',sim.net.toFixed(1)+' t','IN THE NET',sim.phase===2?(isPaula()?'Pumping ashore':'Unloading to the quay'):sim.leg==='shoot'?'Shooting':sim.leg==='tow'?'Towing':sim.leg==='haul'?'Hauling':'Gear aboard',sim.net/HOLD_CAPACITY,'#d9c786');break;
+ case 'depth':digits(p,'Simulated soundings',depth.toFixed(1)+' m','WATER DEPTH','Under keel   '+(depth-draught(sim.load)).toFixed(1)+' m',depth/45,'#86c6dd');break;
+{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%}  const card=document.createElement('article');card.className='ticket';
+  for(const [src,alt] of [[t.photo,'Your boat at the tanker berth'],[t.dolphin,'Dolphins seen on this trip']]){
+   if(typeof src==='string'&&src.startsWith('data:image/jpeg;base64,')){const img=document.createElement('img');img.src=src;img.alt=alt;card.appendChild(img);}
+{% endcapture -%}{%- capture corrected -%}  const card=document.createElement('article');card.className='ticket';
+  for(const [src,alt] of [[t.photo,'Your boat alongside the pier'],[t.dolphin,'Dolphins seen on this trip']]){
+   if(typeof src==='string'&&src.startsWith('data:image/jpeg;base64,')){const img=document.createElement('img');img.src=src;img.alt=alt;card.appendChild(img);}
+{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%}  card.prepend(title,catchBar,details);
+  if(sim.phase===3&&t.id===sim.tripId){const next=document.createElement('p'),job=aboardLoad61()||freight61();next.textContent=!job?'Already delivered.':job.id!==sim.tripId?'This landing is queued. Deliver '+tonnes61(batch66(job))+' from '+job.boat+' first.':tonnes61(batch66(job))+' ready for '+factory61.name+(job.left>batch66(job)?' · '+tonnes61(job.left-batch66(job))+' left at the pier.':'.');card.insertBefore(next,card.querySelector('img')||null);}
+  list.appendChild(card);
+{% endcapture -%}{%- capture corrected -%}  card.prepend(title,catchBar,details);
+  if(sim.phase===3&&t.id===sim.tripId){const next=document.createElement('p'),job=aboardLoad61()||freight61();next.textContent=!job?'Already delivered.':job.id!==sim.tripId?'This landing is queued. Deliver '+tonnes61(batch66(job))+' from '+job.boat+' first.':tonnes61(batch66(job))+' ready for '+factory61.name+(job.left>batch66(job)?' · '+tonnes61(job.left-batch66(job))+' left at the pier.':'.');if(!isPaula()&&job)next.textContent='Landed at Town Pier. Optional road deliveries start at Landing Pier. '+next.textContent;card.insertBefore(next,card.querySelector('img')||null);}
+  list.appendChild(card);
+{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%} startSelected();sim.family=true;sim.outer=true;chooseGround(outer?"outer":"near");sim.crew=getCrew();sim.dolphinAt=0;
+ sim.orderLevel=nextOrderLevel();toast('Crew aboard · land '+orderTonnes()+' tonnes for the tanker');crewHud();
+}
+{% endcapture -%}{%- capture corrected -%} startSelected();sim.family=true;sim.outer=true;chooseGround(outer?"outer":"near");sim.crew=getCrew();sim.dolphinAt=0;
+ sim.orderLevel=nextOrderLevel();toast('Crew aboard · land '+orderTonnes()+(isPaula()?' tonnes for the tanker':' tonnes for Town Pier'));crewHud();
+}
+{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%} sim.dolphinAt=sim.t;sim.heave=.105-sinkage(sim.load);sim.roll=sim.pitch=sim.rollRate=sim.pitchRate=sim.heaveRate=0;
+ travel=null;$('voyage').hidden=true;clearElectronics();hasContact=false;pending=0;if(outward){sim.sonarApproach=true;crewCall(bearingCall());}else toast('Your helm · tanker berth ahead');
+}
+{% endcapture -%}{%- capture corrected -%} sim.dolphinAt=sim.t;sim.heave=.105-sinkage(sim.load);sim.roll=sim.pitch=sim.rollRate=sim.pitchRate=sim.heaveRate=0;
+ travel=null;$('voyage').hidden=true;clearElectronics();hasContact=false;pending=0;if(outward){sim.sonarApproach=true;crewCall(bearingCall());}else toast(isPaula()?'Your helm · tanker berth ahead':'Your helm · Town Pier berth ahead');
+}
+{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%} $('crewStart').hidden=sim.family||sim.phase!==5;
+ $('shorten').hidden=!passageAvailable();
+ $('shorten').textContent=sim.leg==='outbound'?'≫ Skip steam to fish':'≫ Skip steam home';
+ $('assistDock').hidden=!sim.family||!free||sim.leg!=='inbound'||range()>125;
+{% endcapture -%}{%- capture corrected -%} $('crewStart').hidden=sim.family||sim.phase!==5;
+ $('shorten').hidden=!canSkipHaul()&&!passageAvailable();
+ $('shorten').textContent=canSkipHaul()?'≫ Skip haul':sim.leg==='outbound'?'≫ Skip steam to fish':'≫ Skip steam home';
+ $('assistDock').hidden=!sim.family||!free||sim.leg!=='inbound'||range()>125;
+{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%} $('snapDolphin').hidden=!dolphinsVisible()||!!sim.dolphinPhoto;
+ const label=sim.phase===5||sim.phase===3?'⚓ Cast off':sim.phase===1?'💧 Pump ashore':sim.phase===2?'💧 Pumping…':sim.leg==='tow'?'⚙ Haul net':sim.leg==='haul'?'⚙ Hauling…':sim.leg==='shoot'?'🕸 Shooting…':sim.leg==='inbound'&&schoolDistance()>GROUND_RADIUS?'⚓ Make fast':'🕸 Shoot net';
+ $('deckOrder').textContent=label;$('deckOrder').hidden=!sim.family;$('deckOrder').disabled=!ready||sim.paused||!!travel||sim.phase===2||['shoot','haul'].includes(sim.leg);
+ $('crewTarget').hidden=!sim.family;$('crewTarget').textContent='Tanker order · '+(sim.phase>=1&&sim.phase<=3?sim.landingStart:sim.load+sim.net).toFixed(1)+' / '+orderTonnes()+' t';
+ $('stern').classList.toggle('on',sim.view==='stern');
+{% endcapture -%}{%- capture corrected -%} $('snapDolphin').hidden=!dolphinsVisible()||!!sim.dolphinPhoto;
+ const label=sim.phase===5||sim.phase===3?'⚓ Cast off':sim.phase===1?(isPaula()?'💧 Pump ashore':'🐟 Unload to the quay'):sim.phase===2?(isPaula()?'💧 Pumping…':'🐟 Unloading…'):sim.leg==='tow'?'⚙ Haul net':sim.leg==='haul'?'⚙ Hauling…':sim.leg==='shoot'?'🕸 Shooting…':sim.leg==='inbound'&&schoolDistance()>GROUND_RADIUS?'⚓ Make fast':'🕸 Shoot net';
+ $('deckOrder').textContent=label;$('deckOrder').hidden=!sim.family;$('deckOrder').disabled=!ready||sim.paused||!!travel||sim.phase===2||['shoot','haul'].includes(sim.leg);
+ $('crewTarget').hidden=!sim.family;$('crewTarget').textContent=(isPaula()?'Tanker order · ':'Catch order · ')+(sim.phase>=1&&sim.phase<=3?sim.landingStart:sim.load+sim.net).toFixed(1)+' / '+orderTonnes()+' t';
+ $('stern').classList.toggle('on',sim.view==='stern');
+{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%}function fishDepth(t){return isPaula()?22+6*Math.sin(t*.038):sampleDepth()*.72+2*Math.sin(t*.09);}
+function fishTick(dt){
+ if(sim.leg==='haul'&&sim.haulTime>=recoveryTime){
+{% endcapture -%}{%- capture corrected -%}function fishDepth(t){return isPaula()?22+6*Math.sin(t*.038):sampleDepth()*.72+2*Math.sin(t*.09);}
+function fishTick(dt,quiet=false){
+ if(sim.leg==='haul'&&sim.haulTime>=recoveryTime){
+{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%}   if(after>=5||sim.net-amount<.000001){
+    callTone(490);sim.lifts=(sim.lifts||0)+1;sim.liftTime=0;sim.liftBatch=0;
+   }
+{% endcapture -%}{%- capture corrected -%}   if(after>=5||sim.net-amount<.000001){
+    if(!quiet)callTone(490);sim.lifts=(sim.lifts||0)+1;sim.liftTime=0;sim.liftBatch=0;
+   }
+{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%}}
+function nextTransfer(){
+{% endcapture -%}{%- capture corrected -%}}
+function canSkipHaul(){
+ return ready&&foot.mode==='helm'&&!shore.active&&!sim.paused&&!travel&&!logOpen&&!weatherOpen&&!enlarged&&sim.phase===0&&sim.leg==='haul'&&sim.net>0;
+}
+function skipHaul(){
+ if(!canSkipHaul())return;
+ littleRelease();keys.clear();sim.order=0;
+ sim.haulTime=Math.max(sim.haulTime,recoveryTime);
+ for(let i=0;i<80&&sim.leg==='haul'&&sim.net>0;i++){
+  const before=sim.net;
+  if(isPaula()){
+   const tanks=sim.tanks??=[0,0,0,0];
+   let next=sim.tank||0;
+   if(!(tanks[next]<300-1e-6))next=tanks.findIndex(n=>n<300-1e-6);
+   if(next<0)break;
+   sim.tank=next;$('tankSelect').value=String(next);sim.transfer=true;
+  }
+  fishTick(isPaula()?50:5,true);
+  if(sim.net>=before&&isPaula())break;
+ }
+ if(sim.leg==='haul')toast(isPaula()?'No room left in the tanks · catch is still in the net':'Catch still in the net · continue hauling');
+ saveVoyage();hud();littleHud();
+}
+function skipOrSteam(){if(canSkipHaul())skipHaul();else if(passageAvailable()){littleRelease();beginPassage();littleHud();}}
+function nextTransfer(){
+{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%} toast(message,4);
+ if(soundOn&&typeof speechSynthesis!=='undefined'&&typeof SpeechSynthesisUtterance!=='undefined'){
+  speechSynthesis.cancel();const voice=new SpeechSynthesisUtterance(message);voice.lang='en-IE';speechSynthesis.speak(voice);
+ }
+{% endcapture -%}{%- capture corrected -%} toast(message,4);
+ if(soundOn){
+  const bearing=/: Shoal (ahead|\d+ degrees to (port|starboard)),/.exec(message);
+  playCrewVoice(bearing?'bearing-'+(bearing[2]||'ahead'):message,'radio');
+ }
+{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%} const side=Math.sign((start[0]-sim.x)*Math.cos(sim.yaw)+(start[2]-sim.z)*Math.sin(sim.yaw))||1;
+ Object.assign(foot,{mode:'board',start,progress:0,x:side*(vessel.beam-.8),z:0,angle:sim.yaw+(side<0?2.56:-2.56)});setView('walk');toast('Cross the gangway to Rachel D');return;
+ }
+{% endcapture -%}{%- capture corrected -%} const side=Math.sign((start[0]-sim.x)*Math.cos(sim.yaw)+(start[2]-sim.z)*Math.sin(sim.yaw))||1;
+ Object.assign(foot,{mode:'deck',x:side*(vessel.beam-.8),z:0,angle:sim.yaw+(side<0?2.56:-2.56),side:0,forward:0,waypoints:[]});setView('walk');toast('Aboard Rachel D · head to the wheelhouse');return;
+ }
+{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%}  person(m,gx-side*.8,2.74,z+2,foot.mode==='quay'&&Math.abs(foot.z-z)<13);
+  if(!selected||isTied()){
+   const local=selected?aboard(-side*Math.sign(Math.cos(sim.yaw))*(vessel.beam-.8),paula?5.86:1.62,paula?paulaBoardZ:0):null;
+{% endcapture -%}{%- capture corrected -%}  person(m,gx-side*.8,2.74,z+2,foot.mode==='quay'&&Math.abs(foot.z-z)<13);
+  if(paula&&(!selected||isTied())){
+   const local=selected?aboard(-side*Math.sign(Math.cos(sim.yaw))*(vessel.beam-.8),paula?5.86:1.62,paula?paulaBoardZ:0):null;
+{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%} }
+ if(sim.phase===1&&sim.receiver>=29.99){
+  const [receiverX,receiverZ]=isPaula()?[-10.8,26.1]:townPoint(-3.4,-13);for(let i=0;i<4;i++)m.solid([receiverX+i*.45,3.75,receiverZ],[.14,.18,.14],[245,173,60]);
+{% endcapture -%}{%- capture corrected -%} }
+ if(isPaula()&&sim.phase===1&&sim.receiver>=29.99){
+  const [receiverX,receiverZ]=isPaula()?[-10.8,26.1]:townPoint(-3.4,-13);for(let i=0;i<4;i++)m.solid([receiverX+i*.45,3.75,receiverZ],[.14,.18,.14],[245,173,60]);
+{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%} $('speciesSelect').hidden=walking||!isPaula()||sim.phase!==5;
+ $('workNow').textContent=readyBag?(isPaula()?(sim.transfer?'Ⅱ Stop pump':'▶ Pump aboard'):(sim.transfer?'↑ Lifting…':'↑ Take lift')):sim.phase===1&&sim.receiver?'↻ Next receiver':$('deckOrder').textContent;
+ $('helmRead').textContent=engineNames[sim.order+2]+' · '+Math.round(sim.rud*35)+'°';
+{% endcapture -%}{%- capture corrected -%} $('speciesSelect').hidden=walking||!isPaula()||sim.phase!==5;
+ $('workNow').textContent=readyBag?(isPaula()?(sim.transfer?'Ⅱ Stop pump':'▶ Pump aboard'):(sim.transfer?'↑ Lifting…':'↑ Take lift')):isPaula()&&sim.phase===1&&sim.receiver?'↻ Next receiver':$('deckOrder').textContent;
+ $('helmRead').textContent=engineNames[sim.order+2]+' · '+Math.round(sim.rud*35)+'°';
+{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%} if(walking){$('objective').textContent=foot.mode==='quay'?'Choose your boat':foot.mode==='deck'?'Enter the wheelhouse':'Boarding';$('instruction').textContent=foot.mode==='quay'?'Tap a boat name to walk to her berth. Rachel D and Paula are alongside.':'Follow the wheel marker across the deck.';$('stage').textContent='KILLYBEGS QUAY';}
+ else if(sim.phase===2||sim.phase===1&&sim.receiver>=29.99){$('objective').textContent=sim.phase===2?'Pumping ashore':'Receiver full';$('instruction').textContent=(sim.receiver||0).toFixed(1)+' / 30 t in receiver · '+(sim.discharged||0).toFixed(1)+' t ashore';}
+ else if(readyBag){$('objective').textContent=isPaula()?'Pump the floating bag':'Take starboard lifts';$('instruction').textContent=sim.net.toFixed(1)+' t alongside · '+(isPaula()?'Choose an RSW tank and start the pump.':(sim.lifts||0)+' lifts aboard · tap Take lift.');}
+{% endcapture -%}{%- capture corrected -%} if(walking){$('objective').textContent=foot.mode==='quay'?'Choose your boat':foot.mode==='deck'?'Enter the wheelhouse':'Boarding';$('instruction').textContent=foot.mode==='quay'?'Tap a boat name to walk to her berth. Rachel D and Paula are alongside.':'Follow the wheel marker across the deck.';$('stage').textContent='KILLYBEGS QUAY';}
+ else if(sim.phase===2||isPaula()&&sim.phase===1&&sim.receiver>=29.99){$('objective').textContent=isPaula()?(sim.phase===2?'Pumping ashore':'Receiver full'):'Unloading to the quay';$('instruction').textContent=(isPaula()?(sim.receiver||0).toFixed(1)+' / 30 t in receiver · ':'')+(sim.discharged||0).toFixed(1)+' t ashore';}
+ else if(readyBag){$('objective').textContent=isPaula()?'Pump the floating bag':'Take starboard lifts';$('instruction').textContent=sim.net.toFixed(1)+' t alongside · '+(isPaula()?'Choose an RSW tank and start the pump.':(sim.lifts||0)+' lifts aboard · tap Take lift.');}
+{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%} $('fishAgain').onclick=()=>{if(sim.load>=HOLD_CAPACITY-.001)return;sim.afterHaul=false;sim.leg='outbound';sim.sonarApproach=false;toast(isPaula()?'Find the next shoal':'Steam clear or call Little Molly for another shoot');};
+ $('homeChoice').onclick=()=>{sim.afterHaul=false;sim.leg='inbound';toast('Tanker berth marked · steer home or skip steam');};
+ const hold=(id,on,off)=>{const b=$(id);b.onpointerdown=e=>{foot.destination=null;e.preventDefault();b.setPointerCapture(e.pointerId);on();};b.onpointerup=b.onpointercancel=b.onlostpointercapture=off;};
+{% endcapture -%}{%- capture corrected -%} $('fishAgain').onclick=()=>{if(sim.load>=HOLD_CAPACITY-.001)return;sim.afterHaul=false;sim.leg='outbound';sim.sonarApproach=false;toast(isPaula()?'Find the next shoal':'Steam clear or call Little Molly for another shoot');};
+ $('homeChoice').onclick=()=>{sim.afterHaul=false;sim.leg='inbound';toast(isPaula()?'Tanker berth marked · steer home or skip steam':'Town Pier marked · steer home or skip steam');};
+ const hold=(id,on,off)=>{const b=$(id);b.onpointerdown=e=>{foot.destination=null;e.preventDefault();b.setPointerCapture(e.pointerId);on();};b.onpointerup=b.onpointercancel=b.onlostpointercapture=off;};
+{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%}
+function physics(dt){if(littleMode&&foot.mode==='helm'){sim.order=isTied()?0:easyEngine();tryEasyNet();}sim.t+=dt;harbourUpdate(dt);sampleWake();tickMate(dt);walkTick(dt);weatherTick(dt);sampleSounder();updateGear(dt);if(sim.phase===2){const kg=Math.min(sim.load,dt*(isPaula()?8:.85),Math.max(0,30-(sim.receiver||0)));if(isPaula()&&sim.tanks){let left=kg;for(let k=0;k<sim.tanks.length&&left>0;k++){const drained=Math.min(left,sim.tanks[k]);sim.tanks[k]-=drained;left-=drained;}}sim.load-=kg;sim.discharged=(sim.discharged||0)+kg;sim.receiver=(sim.receiver||0)+kg;if(sim.load>.00001&&sim.receiver>=29.99999){sim.phase=1;if($('manualReceivers').checked){toast('Receiver full · change tanker');}else{sim.phase=2;sim.receiver=0;sim.receiverChanges=(sim.receiverChanges||0)+1;}} if(sim.load<=0){sim.phase=3;finishTicket();toast('Landing complete · '+fmtCatch(sim.landingStart)+' ashore',4);}}
+ floatHull(dt);const fraction=sim.load/HOLD_CAPACITY;
+{% endcapture -%}{%- capture corrected -%}
+function physics(dt){if(littleMode&&foot.mode==='helm'){sim.order=isTied()?0:easyEngine();tryEasyNet();}sim.t+=dt;harbourUpdate(dt);sampleWake();tickMate(dt);walkTick(dt);weatherTick(dt);sampleSounder();updateGear(dt);if(sim.phase===2){const kg=Math.min(sim.load,dt*(isPaula()?8:.85),isPaula()?Math.max(0,30-(sim.receiver||0)):Infinity);if(isPaula()&&sim.tanks){let left=kg;for(let k=0;k<sim.tanks.length&&left>0;k++){const drained=Math.min(left,sim.tanks[k]);sim.tanks[k]-=drained;left-=drained;}}sim.load-=kg;sim.discharged=(sim.discharged||0)+kg;if(isPaula())sim.receiver=(sim.receiver||0)+kg;if(isPaula()&&sim.load>.00001&&sim.receiver>=29.99999){sim.phase=1;if($('manualReceivers').checked){toast('Receiver full · change tanker');}else{sim.phase=2;sim.receiver=0;sim.receiverChanges=(sim.receiverChanges||0)+1;}} if(sim.load<=0){sim.phase=3;finishTicket();toast('Landing complete · '+fmtCatch(sim.landingStart)+' ashore',4);}}
+ floatHull(dt);const fraction=sim.load/HOLD_CAPACITY;
+{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%} if(sim.phase===0){const [gap,v,heading]=landingMetrics(),along=Math.abs(v),square=Math.abs(Math.sin(heading));
+ if(gap<-.2||gap>6||along>13){toast('Bring the port or starboard side alongside the tanker.');return;}
+ if(Math.abs(sim.v)>.32||sim.order!==0){toast('Select neutral and slow below 0.6 knots.');return;}if(square>.29){toast('Bring the hull parallel to the pier.');return;}
+ sim.v=0;sim.omega=0;sim.phase=1;sim.sideSpeed=0;callTone(670);moorings[isPaula()?"paula":"rachel"]=[sim.x,sim.z];sim.landingStart=sim.load;if(sim.family)landingPhoto();toast('Lines secured · ready to pump');
+ }else if(sim.phase===1){if(sim.receiver>=29.99999)sim.receiver=0;sim.phase=2;toast($('manualReceivers').checked?'Hose connected · manual receiver changes':'Hose connected · tanker driver handling changes');}}
+function hud(){$('boatPicker').hidden=!(sim.phase===5||sim.phase===3);crewHud();const desc=objective(),target=missionTarget();
+{% endcapture -%}{%- capture corrected -%} if(sim.phase===0){const [gap,v,heading]=landingMetrics(),along=Math.abs(v),square=Math.abs(Math.sin(heading));
+ if(gap<-.2||gap>6||along>13){toast(isPaula()?'Bring the port or starboard side alongside the tanker.':'Bring Rachel D alongside Town Pier.');return;}
+ if(Math.abs(sim.v)>.32||sim.order!==0){toast('Select neutral and slow below 0.6 knots.');return;}if(square>.29){toast('Bring the hull parallel to the pier.');return;}
+ sim.v=0;sim.omega=0;sim.phase=1;sim.sideSpeed=0;callTone(670);moorings[isPaula()?"paula":"rachel"]=[sim.x,sim.z];sim.landingStart=sim.load;if(sim.family)landingPhoto();toast(isPaula()?'Lines secured · ready to pump':'Lines secured · ready to unload to the quay');
+ }else if(sim.phase===1){if(isPaula()&&sim.receiver>=29.99999)sim.receiver=0;sim.phase=2;toast(isPaula()?($('manualReceivers').checked?'Hose connected · manual receiver changes':'Hose connected · tanker driver handling changes'):'Crew unloading to Town Pier');}}
+function hud(){$('boatPicker').hidden=!(sim.phase===5||sim.phase===3);crewHud();const desc=objective(),target=missionTarget();
+{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%}$('crewStart').onclick=()=>dialog(true);$('crewGo').onclick=startCrew;
+$('shorten').onclick=beginPassage;$('arrival').onclick=endPassage;
+$('fishDirection').onclick=()=>{if(foot.mode==='helm'){setView('bridge');openInstrument('sonar');}else toast('Board and take the helm to use sonar');};$('stern').onclick=()=>setView('stern');$('deckOrder').onclick=()=>action('KeyF');
+{% endcapture -%}{%- capture corrected -%}$('crewStart').onclick=()=>dialog(true);$('crewGo').onclick=startCrew;
+$('shorten').onclick=skipOrSteam;$('arrival').onclick=endPassage;
+$('fishDirection').onclick=()=>{if(foot.mode==='helm'){setView('bridge');openInstrument('sonar');}else toast('Board and take the helm to use sonar');};$('stern').onclick=()=>setView('stern');$('deckOrder').onclick=()=>action('KeyF');
+{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%} m.upload('quayFittings');harbourPoses.quayFittings=[0,0,0,0];
+ fishTanker('rachelTanker',[81,126,143]);fishTanker('paulaTanker',[181,73,54]);
+ const [rx,rz]=townPoint(-2.6,-13);harbourPoses.rachelTanker=[rx,2.76,rz,-nav.piers[0][4]];
+ harbourPoses.paulaTanker=[-10.65,2.76,25,0];
+{% endcapture -%}{%- capture corrected -%} m.upload('quayFittings');harbourPoses.quayFittings=[0,0,0,0];
+ fishTanker('paulaTanker',[181,73,54]);
+ harbourPoses.paulaTanker=[-10.65,2.76,25,0];
+{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%}const littleStick={x:0,y:0,pointer:null,held:0};
 let hold65=false;
 const aheadLabels65=['Neutral','Dead slow held','Half ahead held','Full ahead held'];
-function canHold65(){
-{% endcapture -%}{%- capture corrected -%}
-const littleStick={x:0,y:0,pointer:null,held:0};
+{% endcapture -%}{%- capture corrected -%}const littleStick={x:0,y:0,pointer:null,held:0};
 let hold65=true;
 const aheadLabels65=['Neutral','Dead slow held','Half ahead held','Full ahead held'];
-function canHold65(){
-{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%} const label=hold65?(littleStick.held?aheadLabels65[littleStick.held]:'Hold on · push ahead'):'Spring return';
- if(status.textContent!==label)status.textContent=label;
+{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%} if(status.textContent!==label)status.textContent=label;
  const stick=$('littleStick'),label65=hold65?'Joystick. Push up and release to hold forward speed. Neutral stops throttle. Down reverses while held.':'Joystick. Up for ahead, down for reverse, sideways to steer. Release for neutral.';
  if(stick.getAttribute('aria-label')!==label65)stick.setAttribute('aria-label',label65);
-}
-{% endcapture -%}{%- capture corrected -%} const label=hold65?(littleStick.held?aheadLabels65[littleStick.held]:'Hold on · push ahead'):'Spring return';
- if(status.textContent!==label)status.textContent=label;
+{% endcapture -%}{%- capture corrected -%} if(status.textContent!==label)status.textContent=label;
  const stick=$('littleStick'),label65=hold65?'Joystick. Push up and release to hold forward speed. Pull down to cancel held speed and reverse while held. Neutral also clears held speed.':'Joystick. Up for ahead, down for reverse, sideways to steer. Release for neutral.';
  if(stick.getAttribute('aria-label')!==label65)stick.setAttribute('aria-label',label65);
+{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%} pump:['💧','Pump the fish aboard',()=>{if(sim.tanks?.[sim.tank||0]>=300){sim.tank=sim.tanks.findIndex(v=>v<300);$('tankSelect').value=String(sim.tank)}nextTransfer()}],
+ home:['🏠','Head for home',()=>$('homeChoice').onclick()],dock:['⚓','Help me berth',assistDock],approach:['⚓','Steer back to the berth',()=>{}],land:['🚛','Land the fish',operate],
+ wait:['⌛','Watch the crew',()=>{}]
+{% endcapture -%}{%- capture corrected -%} pump:['💧','Pump the fish aboard',()=>{if(sim.tanks?.[sim.tank||0]>=300){sim.tank=sim.tanks.findIndex(v=>v<300);$('tankSelect').value=String(sim.tank)}nextTransfer()}],
+ home:['🏠','Head for home',()=>$('homeChoice').onclick()],dock:['⚓','Help me berth',assistDock],approach:['⚓','Steer back to the berth',()=>{}],land:['🐟','Land the fish',operate],
+ wait:['⌛','Watch the crew',()=>{}]
+{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%}}
+function littleSay(words){if(career66.sound&&voiceHints&&typeof speechSynthesis!=='undefined'&&typeof SpeechSynthesisUtterance!=='undefined'){speechSynthesis.cancel();let msg=new SpeechSynthesisUtterance(words);msg.lang='en-IE';speechSynthesis.speak(msg)}}
+function littleRelease(commit=false){
+{% endcapture -%}{%- capture corrected -%}}
+// Local, pre-rendered calls: no browser TTS, queueing or network speech service.
+let crewVoicePlayer=null,crewVoiceKind='',crewVoiceLast='',crewVoiceAt=-Infinity;
+function stopCrewVoice(hintsOnly=false){
+ if(!crewVoicePlayer||(hintsOnly&&crewVoiceKind!=='hint'))return;
+ crewVoicePlayer.pause();crewVoicePlayer.removeAttribute('src');crewVoicePlayer.load();
+ crewVoiceKind='';crewVoiceLast='';crewVoiceAt=-Infinity;
 }
-{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%}  button.addEventListener('pointercancel',cancel);button.addEventListener('lostpointercapture',cancel);
- }
+function playCrewVoice(words,kind){
+ const key=words==='Unload to the quay'?'Land the fish':words;
+ const index=window.KillybegsCrewClips;
+ const clip=index&&Object.hasOwn(index,key)?index[key]:null;
+ if(!career66.sound||document.hidden||!clip)return;
+ const now=performance.now();
+ if(key===crewVoiceLast&&now-crewVoiceAt<1900)return;
+ if(kind==='hint'&&crewVoiceKind==='radio'&&crewVoicePlayer&&!crewVoicePlayer.paused&&!crewVoicePlayer.ended)return;
+ if(!crewVoicePlayer){crewVoicePlayer=new Audio();crewVoicePlayer.preload='none';crewVoicePlayer.volume=.8;}
+ crewVoicePlayer.pause();crewVoicePlayer.src=clip;crewVoiceKind=kind;crewVoiceLast=key;crewVoiceAt=now;
+ crewVoicePlayer.play()?.catch(()=>{/* The on-screen call remains readable. */});
+}
+function littleSay(words){if(voiceHints)playCrewVoice(words,'hint');}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCrewVoice()});
+function littleRelease(commit=false){
+{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%} const atHelm=foot.mode==='helm';
+ $('littleSkip').hidden=!!sim.quick65||!atHelm||!passageAvailable()||(sim.leg==='outbound'&&sim.sonarApproach);
+ $('easySpeed').hidden=!atHelm;
+{% endcapture -%}{%- capture corrected -%} const atHelm=foot.mode==='helm';
+ const skip=$('littleSkip'),hauling=atHelm&&canSkipHaul();
+ skip.hidden=!hauling&&(!!sim.quick65||!atHelm||!passageAvailable()||(sim.leg==='outbound'&&sim.sonarApproach));
+ const skipLabel=hauling?'Skip haul':'Skip the long steam';
+ if(skip.getAttribute('aria-label')!==skipLabel){skip.setAttribute('aria-label',skipLabel);skip.innerHTML='⏩<small>'+(hauling?'Skip haul':'Skip')+'</small>';}
+ $('easySpeed').hidden=!atHelm;
+{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%} if(sim.view==='bridge'){setView('stern');return;}if(isPaula()&&sim.view==='stern'){sim.orbit=isTied()?2.20:-2.2;sim.zoom=30;sim.exteriorHeight=.105;setView('exterior');return;}setView('bridge');};
+ $('littleVoice').onclick=()=>{voiceHints=!voiceHints;$('littleVoice').setAttribute('aria-pressed',String(voiceHints));$('littleVoice').textContent=voiceHints?'🔊':'🔇';if(voiceHints)littleSay('Spoken help on');else if(typeof speechSynthesis!=='undefined')speechSynthesis.cancel()};
+ for(const [id,boat] of [['littleRachel','rachel'],['littlePaula','paula']])$(id).onclick=()=>{chosenBoat=boat;targetWalk(gangway(boat));littleSay(fleet[boat].name);$(id).setAttribute('aria-pressed','true');$(id==='littlePaula'?'littleRachel':'littlePaula').setAttribute('aria-pressed','false')};
+ $('littleWeather').onclick=()=>{littleRelease();showWeather(true);littleHud()};
+ $('littleSkip').onclick=()=>{if(passageAvailable()){littleRelease();beginPassage();littleHud()}};
+ // Some touch browsers dispatch clicks only for the primary finger. Keep the
+ // helm captured while a second finger operates the deck or camera controls.
+ for(const id of ['littleAct','littleCamera','smallHaul']){
+  const button=$(id);let armed=null,lastTouchRelease59=-2000;
+{% endcapture -%}{%- capture corrected -%} if(sim.view==='bridge'){setView('stern');return;}if(isPaula()&&sim.view==='stern'){sim.orbit=isTied()?2.20:-2.2;sim.zoom=30;sim.exteriorHeight=.105;setView('exterior');return;}setView('bridge');};
+ $('littleVoice').onclick=()=>{voiceHints=!voiceHints;$('littleVoice').setAttribute('aria-pressed',String(voiceHints));$('littleVoice').textContent=voiceHints?'🔊':'🔇';if(voiceHints)littleSay('Spoken help on');else stopCrewVoice(true)};
+ for(const [id,boat] of [['littleRachel','rachel'],['littlePaula','paula']])$(id).onclick=()=>{chosenBoat=boat;targetWalk(gangway(boat));littleSay(fleet[boat].name);$(id).setAttribute('aria-pressed','true');$(id==='littlePaula'?'littleRachel':'littlePaula').setAttribute('aria-pressed','false')};
+ $('littleWeather').onclick=()=>{littleRelease();showWeather(true);littleHud()};
+ $('littleSkip').onclick=skipOrSteam;
+ // Some touch browsers dispatch clicks only for the primary finger. Keep the
+ // helm captured while a second finger operates the deck or camera controls.
+ for(const id of ['littleAct','littleCamera','smallHaul','littleSkip']){
+  const button=$(id);let armed=null,lastTouchRelease59=-2000;
+{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%} }
  hold65=getSave61('k65-hold-throttle',false)===true;
  $('hold65').onclick=()=>{hold65=!hold65;littleRelease();setSave61('k65-hold-throttle',hold65);refreshThrottle65();};
- $('neutral65').onclick=()=>{littleRelease();for(const key of ['KeyW','KeyS','ArrowUp','ArrowDown'])keys.delete(key);refreshThrottle65();};
-{% endcapture -%}{%- capture corrected -%}  button.addEventListener('pointercancel',cancel);button.addEventListener('lostpointercapture',cancel);
- }
+{% endcapture -%}{%- capture corrected -%} }
  hold65=getSave61('k65-hold-throttle',true)===true;
  $('hold65').onclick=()=>{hold65=!hold65;littleRelease();setSave61('k65-hold-throttle',hold65);refreshThrottle65();};
- $('neutral65').onclick=()=>{littleRelease();for(const key of ['KeyW','KeyS','ArrowUp','ArrowDown'])keys.delete(key);refreshThrottle65();};
-{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%} const r=pad.getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/(r.width*.43),y=(r.top+r.height/2-e.clientY)/(r.height*.43),m=Math.max(1,Math.hypot(x,y));
- littleStick.x=x/m;littleStick.y=y/m;$('littleKnob').style.transform='translate('+littleStick.x*32+'px,'+(-littleStick.y*32)+'px)';
+{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%} littleStick.x=x/m;littleStick.y=y/m;$('littleKnob').style.transform='translate('+littleStick.x*32+'px,'+(-littleStick.y*32)+'px)';
  if(foot.mode!=='helm'){foot.destination=null;foot.side=littleStick.x;foot.forward=littleStick.y}}
  pad.onpointerdown=e=>{if(littleStick.pointer!==null)return;e.preventDefault();littleStick.pointer=e.pointerId;pad.setPointerCapture(e.pointerId);move(e)};
- pad.onpointermove=move;
-{% endcapture -%}{%- capture corrected -%} const r=pad.getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/(r.width*.43),y=(r.top+r.height/2-e.clientY)/(r.height*.43),m=Math.max(1,Math.hypot(x,y));
- littleStick.x=x/m;littleStick.y=y/m;$('littleKnob').style.transform='translate('+littleStick.x*32+'px,'+(-littleStick.y*32)+'px)';
+{% endcapture -%}{%- capture corrected -%} littleStick.x=x/m;littleStick.y=y/m;$('littleKnob').style.transform='translate('+littleStick.x*32+'px,'+(-littleStick.y*32)+'px)';
  if(foot.mode!=='helm'){foot.destination=null;foot.side=littleStick.x;foot.forward=littleStick.y}
  else if(hold65&&canHold65()){
   const order=stickOrder65(littleStick.y);
@@ -45,51 +377,42 @@ function canHold65(){
   if(order<0)stop65();
  }}
  pad.onpointerdown=e=>{if(littleStick.pointer!==null)return;e.preventDefault();littleStick.pointer=e.pointerId;pad.setPointerCapture(e.pointerId);move(e)};
- pad.onpointermove=move;
-{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%}  $('roadUi').hidden=false;resetRoad();refreshRoad();
-}
+{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%}}
 function leaveRoad(board=false){entry63=null;if(ambient63)ambient63.g.gain.setTargetAtTime(0,sound61.ac.currentTime,.08);const chosen=routeChoice;activate56('home',false);routeChoice=chosen;
   shore.active=false;shore.held.clear();releaseInputs();document.body.classList.remove('ashore');
-  $('roadUi').hidden=true;delete harbourPoses.reviewCar;
-{% endcapture -%}{%- capture corrected -%}  $('roadUi').hidden=false;resetRoad();refreshRoad();
-}
+{% endcapture -%}{%- capture corrected -%}}
 function leaveRoad(board=false){resetCarTouch61();entry63=null;if(ambient63)ambient63.g.gain.setTargetAtTime(0,sound61.ac.currentTime,.08);const chosen=routeChoice;activate56('home',false);routeChoice=chosen;
   shore.active=false;shore.held.clear();releaseInputs();document.body.classList.remove('ashore');
-  $('roadUi').hidden=true;delete harbourPoses.reviewCar;
-{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%} return d<3.95?best:null;
+{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%} landReward66(id,kg);ledger61.jobs.push({id,boat:vessel.name,fish:species(),kg,left:kg,onboard:0,berth:isPaula()?'paula':'rachel'});setSave61('k61-freight',ledger61);
+ if(!aboardLoad61()&&!shore.active){const t=vehicles61.tanker;Object.assign(t,freight61().berth==='paula'?{x:12.3,z:36,yaw:Math.PI}:{x:-122.5,z:-19,yaw:.20});loadCatch61();}
 }
+{% endcapture -%}{%- capture corrected -%} landReward66(id,kg);ledger61.jobs.push({id,boat:vessel.name,fish:species(),kg,left:kg,onboard:0,berth:isPaula()?'paula':'rachel'});setSave61('k61-freight',ledger61);
+ if(!aboardLoad61()&&!shore.active){const t=vehicles61.tanker;Object.assign(t,{x:12.3,z:36,yaw:Math.PI});loadCatch61();}
+}
+{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%} const job=freight61();if(!job||aboardLoad61())return false;
+ const v=vehicles61.tanker,near=job.berth==='rachel'?Math.hypot(v.x+122.5,v.z+19)<16:Math.hypot(v.x-12.8,v.z-36)<17;
+ if(!near)return false;job.site=factory61.id;job.onboard=batch66(job);setSave61('k61-freight',ledger61);msg61(tonnes61(job.onboard)+' aboard · '+job.fish);return true;
+{% endcapture -%}{%- capture corrected -%} const job=freight61();if(!job||aboardLoad61())return false;
+ const v=vehicles61.tanker,near=Math.hypot(v.x-12.8,v.z-36)<17;
+ if(!near)return false;job.site=factory61.id;job.onboard=batch66(job);setSave61('k61-freight',ledger61);msg61(tonnes61(job.onboard)+' aboard · '+job.fish);return true;
+{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%}}
 function enter61(key){walkV63=0;roam61.jogTouch=false;if(!key)return;const v=vehicles61[key];roam61.vehicle=key;Object.assign(shore,{x:v.x,z:v.z,yaw:v.yaw,look:0,pitch:-.035,driving:true,parked:null,speed:0,steer:0});exterior57=true;roam61.slip=0;shore.held.clear();clearDriveMemory57();engine61();msg61(spec61[key].label+' · V changes view',2.5);}
 function exit61(){walkV63=0;
- if(Math.abs(shore.speed)>.6){msg61('Brake to get out');return;}
- const k=roam61.vehicle,v=V61(),s=S61();parkPose61();const around=[[s.track*.55+1,s.seat[2]],[-s.track*.55-1,s.seat[2]],[1.65,0],[-1.65,0],[0,s.len*.55+.8]];
- const p=around.map(q=>world61(v.x,v.z,v.yaw,...q)).find(([x,z])=>landAllowed(x,z,true));
- if(!p){msg61('Move to a clear spot beside the cab');return;}Object.assign(shore,{x:p[0],z:p[1],driving:false,parked:null,speed:0,steer:0,look:0});roam61.slip=0;roam61.slide=false;shore.held.clear();msg61('Parked '+s.label,2);
-}
-function atGang61(){for(const k of ['rachel','paula']){const g=gangway(k);if(near61(...g)<5.4)return k;}return null;}
-{% endcapture -%}{%- capture corrected -%} return d<3.95?best:null;
-}
+{% endcapture -%}{%- capture corrected -%}}
 function enter61(key){walkV63=0;roam61.jogTouch=false;if(!key)return;resetCarTouch61();const v=vehicles61[key];roam61.vehicle=key;Object.assign(shore,{x:v.x,z:v.z,yaw:v.yaw,look:0,pitch:-.035,driving:true,parked:null,speed:0,steer:0});exterior57=true;roam61.slip=0;shore.held.clear();clearDriveMemory57();engine61();msg61(spec61[key].label+' · V changes view',2.5);}
 function exit61(){walkV63=0;
- if(Math.abs(shore.speed)>.6){msg61('Brake to get out');return;}
- const k=roam61.vehicle,v=V61(),s=S61();parkPose61();const around=[[s.track*.55+1,s.seat[2]],[-s.track*.55-1,s.seat[2]],[1.65,0],[-1.65,0],[0,s.len*.55+.8]];
- const p=around.map(q=>world61(v.x,v.z,v.yaw,...q)).find(([x,z])=>landAllowed(x,z,true));
+{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%} const p=around.map(q=>world61(v.x,v.z,v.yaw,...q)).find(([x,z])=>landAllowed(x,z,true));
+ if(!p){msg61('Move to a clear spot beside the cab');return;}Object.assign(shore,{x:p[0],z:p[1],driving:false,parked:null,speed:0,steer:0,look:0});roam61.slip=0;roam61.slide=false;shore.held.clear();msg61('Parked '+s.label,2);
+}
+{% endcapture -%}{%- capture corrected -%} const p=around.map(q=>world61(v.x,v.z,v.yaw,...q)).find(([x,z])=>landAllowed(x,z,true));
  if(!p){msg61('Move to a clear spot beside the cab');return;}resetCarTouch61();Object.assign(shore,{x:p[0],z:p[1],driving:false,parked:null,speed:0,steer:0,look:0});roam61.slip=0;roam61.slide=false;shore.held.clear();msg61('Parked '+s.label,2);
 }
-function atGang61(){for(const k of ['rachel','paula']){const g=gangway(k);if(near61(...g)<5.4)return k;}return null;}
-{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%}}
-function lookCam61(eye,a,p,l){const fw=[Math.sin(a)*Math.cos(p),Math.sin(p),-Math.cos(a)*Math.cos(p)],rt=[Math.cos(a),0,Math.sin(a)];return {eye,fw,rt,up:cross(rt,fw),lens:[l*innerWidth/innerHeight,l]};}
+{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%}function lookCam61(eye,a,p,l){const fw=[Math.sin(a)*Math.cos(p),Math.sin(p),-Math.cos(a)*Math.cos(p)],rt=[Math.cos(a),0,Math.sin(a)];return {eye,fw,rt,up:cross(rt,fw),lens:[l*innerWidth/innerHeight,l]};}
 function stepRoam61(dt){
  if($('streetInspect').open||$('roamPanel61').open||roam61.hide?.phase==='handover')return;
  const k=shore.held,has=(...c)=>c.some(v=>k.has(v)),forward=+(has('KeyW','ArrowUp')||!shore.driving&&!!roam61.jogTouch)-+has('KeyS','ArrowDown'),turn=+has('KeyD','ArrowRight')-+has('KeyA','ArrowLeft');
  roam61.clock+=dt;const lastx=shore.x,lastz=shore.z;
- if(shore.driving){
-  const s=S61(),heavy=roam61.vehicle==='tanker'&&aboardLoad61(),slide=roam61.vehicle==='pickup'&&(roam61.slide||has('ShiftLeft','ShiftRight')||(has('Space')&&forward>0)),old=shore.yaw,oldV=shore.speed;
-  updateSurface57();const throttle=forward*(heavy?s.acc*.57:s.acc)*(offRoad57?.7:1);
-  const br=has('Space')&&!slide?(roam61.wet?9.5:13)*(heavy?.78:1):!forward?1.24:.14;
-  shore.speed=Math.sign(shore.speed)*Math.max(0,Math.abs(shore.speed)-dt*br);
-  const burnout=slide&&has('Space')&&forward>0&&Math.abs(shore.speed)<2;
-{% endcapture -%}{%- capture corrected -%}}
-function lookCam61(eye,a,p,l){const fw=[Math.sin(a)*Math.cos(p),Math.sin(p),-Math.cos(a)*Math.cos(p)],rt=[Math.cos(a),0,Math.sin(a)];return {eye,fw,rt,up:cross(rt,fw),lens:[l*innerWidth/innerHeight,l]};}
+{% endcapture -%}{%- capture corrected -%}function lookCam61(eye,a,p,l){const fw=[Math.sin(a)*Math.cos(p),Math.sin(p),-Math.cos(a)*Math.cos(p)],rt=[Math.cos(a),0,Math.sin(a)];return {eye,fw,rt,up:cross(rt,fw),lens:[l*innerWidth/innerHeight,l]};}
 const carTouch61={key:null,steer:0,gas:0};
 const carJoystick61=()=>shore.driving&&(roam61.vehicle==='pickup'||roam61.vehicle==='hatch');
 function carAxis61(value,zone,power){
@@ -104,21 +427,18 @@ function stepRoam61(dt){
  const forward=+(has('KeyW','ArrowUp')||!shore.driving&&!!roam61.jogTouch)-+has('KeyS','ArrowDown')||(analog?carTouch61.gas:0);
  const turn=+has('KeyD','ArrowRight')-+has('KeyA','ArrowLeft')||(analog?carTouch61.steer:0);
  roam61.clock+=dt;const lastx=shore.x,lastz=shore.z;
- if(shore.driving){
-  const s=S61(),heavy=roam61.vehicle==='tanker'&&aboardLoad61(),slide=roam61.vehicle==='pickup'&&(roam61.slide||has('ShiftLeft','ShiftRight')||(has('Space')&&forward>0)),old=shore.yaw,oldV=shore.speed;
-  updateSurface57();const throttle=forward*(heavy?s.acc*.57:s.acc)*(offRoad57?.7:1);
+{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%}  updateSurface57();const throttle=forward*(heavy?s.acc*.57:s.acc)*(offRoad57?.7:1);
+  const br=has('Space')&&!slide?(roam61.wet?9.5:13)*(heavy?.78:1):!forward?1.24:.14;
+  shore.speed=Math.sign(shore.speed)*Math.max(0,Math.abs(shore.speed)-dt*br);
+{% endcapture -%}{%- capture corrected -%}  updateSurface57();const throttle=forward*(heavy?s.acc*.57:s.acc)*(offRoad57?.7:1);
   const br=has('Space')&&!slide?(roam61.wet?9.5:13)*(heavy?.78:1):!forward?1.24:.14*Math.abs(forward);
   shore.speed=Math.sign(shore.speed)*Math.max(0,Math.abs(shore.speed)-dt*br);
-  const burnout=slide&&has('Space')&&forward>0&&Math.abs(shore.speed)<2;
-{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%} function hold(btn,f){btn.onpointerdown=e=>{e.preventDefault();btn.setPointerCapture(e.pointerId);f(true);};btn.onlostpointercapture=btn.onpointercancel=btn.onpointerup=()=>f(false);}
- hold($('slide61'),v=>{if(!shore.driving){roam61.jogTouch=v;return;}roam61.jogTouch=false;roam61.slide=v;if(v)shore.held.add('ArrowUp');else shore.held.delete('ArrowUp');});hold($('brake61'),v=>{if(v)shore.held.add('Space');else shore.held.delete('Space');});
+{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%} hold($('slide61'),v=>{if(!shore.driving){roam61.jogTouch=v;return;}roam61.jogTouch=false;roam61.slide=v;if(v)shore.held.add('ArrowUp');else shore.held.delete('ArrowUp');});hold($('brake61'),v=>{if(v)shore.held.add('Space');else shore.held.delete('Space');});
  const stick=$('stick61'),hat=stick.firstElementChild;let pointer=null;
  function move(e){let rect=stick.getBoundingClientRect(),x=(e.clientX-rect.left)/rect.width*2-1,z=(e.clientY-rect.top)/rect.height*2-1,l=Math.max(1,Math.hypot(x,z));x/=l;z/=l;hat.style.transform='translate('+x*32+'px,'+z*32+'px)';for(const [key,on] of [['ArrowRight',x>.21],['ArrowLeft',x<-.21],['ArrowUp',z<-.18],['ArrowDown',z>.21]]){if(on)shore.held.add(key);else shore.held.delete(key);}}
  stick.onpointerdown=e=>{e.preventDefault();pointer=e.pointerId;stick.setPointerCapture(pointer);engine61();move(e);};stick.onpointermove=e=>{if(e.pointerId===pointer)move(e);};stick.onlostpointercapture=stick.onpointerup=stick.onpointercancel=()=>{pointer=null;hat.style.transform='';for(const key of ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'])shore.held.delete(key);};
 }
-let mirror61=null,mirrorFrame61=false,mirrorAt61=-1,mirrorPose63=null;
-{% endcapture -%}{%- capture corrected -%} function hold(btn,f){btn.onpointerdown=e=>{e.preventDefault();btn.setPointerCapture(e.pointerId);f(true);};btn.onlostpointercapture=btn.onpointercancel=btn.onpointerup=()=>f(false);}
- hold($('slide61'),v=>{if(!shore.driving){roam61.jogTouch=v;return;}roam61.jogTouch=false;roam61.slide=v;if(v)shore.held.add('ArrowUp');else shore.held.delete('ArrowUp');});hold($('brake61'),v=>{if(v)shore.held.add('Space');else shore.held.delete('Space');});
+{% endcapture -%}{%- capture corrected -%} hold($('slide61'),v=>{if(!shore.driving){roam61.jogTouch=v;return;}roam61.jogTouch=false;roam61.slide=v;if(v)shore.held.add('ArrowUp');else shore.held.delete('ArrowUp');});hold($('brake61'),v=>{if(v)shore.held.add('Space');else shore.held.delete('Space');});
  const stick=$('stick61'),hat=stick.firstElementChild;let pointer=null,carKey=null;
  const legacyKeys=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
  function release(e){
@@ -154,15 +474,66 @@ let mirror61=null,mirrorFrame61=false,mirrorAt61=-1,mirrorPose63=null;
  addEventListener('blur',resetCarTouch61);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)resetCarTouch61()});
 }
-let mirror61=null,mirrorFrame61=false,mirrorAt61=-1,mirrorPose63=null;
-{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%}function hub66(key){
- if(!panel66.open){
+{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%}}
+function tankerDirections61(){const job=aboardLoad61();if(!job)return null;const line=destinations61.routes[factory61.id][job.berth==='paula'?1:0];let near=0,dist=Infinity;
+ for(let i=0;i<line.length;i++){const d=near61(...line[i]);if(d<dist){near=i;dist=d;}}
+{% endcapture -%}{%- capture corrected -%}}
+function tankerDirections61(){const job=aboardLoad61();if(!job)return null;const line=destinations61.routes[factory61.id][1];let near=0,dist=Infinity;
+ for(let i=0;i<line.length;i++){const d=near61(...line[i]);if(d<dist){near=i;dist=d;}}
+{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%} const load=aboardLoad61(),pending=freight61(),site=factory61,d=near61(site.x,site.z);
+ if(!load)return pending?(d<12?'Next load · '+pending.boat+' · '+tonnes61(batch66(pending)):'Return to '+(pending.berth==='paula'?'Landing Pier':'Town Pier')):'Delivery complete · See Logbook';
+ if(d>22)return tonnes61(load.onboard)+'   /   '+site.name;
+{% endcapture -%}{%- capture corrected -%} const load=aboardLoad61(),pending=freight61(),site=factory61,d=near61(site.x,site.z);
+ if(!load)return pending?(d<12?'Next load · '+pending.boat+' · '+tonnes61(batch66(pending)):'Return to Landing Pier'):'Delivery complete · See Logbook';
+ if(d>22)return tonnes61(load.onboard)+'   /   '+site.name;
+{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%}  $('order66').textContent=fmtCatch(sim.load+sim.net)+' of '+fmtCatch(orderTonnes())+'   ·   '+(sim.phase===5?'Cast off':sim.phase===3?'Landed':sim.phase===1?'Ready to unload':sim.phase===2?'Unloading':sim.afterHaul?'Ready to steam home':sim.leg==='inbound'?'Home '+dist66(range()):assignedMark().name+' '+dist66(schoolDistance()));
+  $('steam66').hidden=!passageAvailable();
+  $('mooring66').hidden=$('assistDock').hidden;
+{% endcapture -%}{%- capture corrected -%}  $('order66').textContent=fmtCatch(sim.load+sim.net)+' of '+fmtCatch(orderTonnes())+'   ·   '+(sim.phase===5?'Cast off':sim.phase===3?'Landed':sim.phase===1?'Ready to unload':sim.phase===2?'Unloading':sim.afterHaul?'Ready to steam home':sim.leg==='inbound'?'Home '+dist66(range()):assignedMark().name+' '+dist66(schoolDistance()));
+  $('steam66').hidden=!canSkipHaul()&&!passageAvailable();
+  const skipLabel=canSkipHaul()?'Skip haul':'Skip passage';
+  if($('steam66').textContent!==skipLabel)$('steam66').textContent=skipLabel;
+  $('mooring66').hidden=$('assistDock').hidden;
+{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%} let path=route66;
+ if(truck&&load){goal=[factory61.x,factory61.z];path=destinations61.routes[factory61.id][load.berth==='paula'?1:0]}
+ else if(truck&&freight){goal=freight.berth==='paula'?[12.8,36]:[-122.5,-19]}
+ if(roam61.activity==='fork'&&!travel63&&shore.driving&&roam61.vehicle==='fork'){
+{% endcapture -%}{%- capture corrected -%} let path=route66;
+ if(truck&&load){goal=[factory61.x,factory61.z];path=destinations61.routes[factory61.id][1]}
+ else if(truck&&freight){goal=[12.8,36]}
+ if(roam61.activity==='fork'&&!travel63&&shore.driving&&roam61.vehicle==='fork'){
+{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%} $('freeze66').onclick=()=>action('KeyP');
+ $('steam66').onclick=()=>beginPassage();
+ $('mooring66').onclick=()=>assistDock();
+{% endcapture -%}{%- capture corrected -%} $('freeze66').onclick=()=>action('KeyP');
+ $('steam66').onclick=skipOrSteam;
+ $('mooring66').onclick=()=>assistDock();
+{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%} voiceHints=!!career66.voice;$('littleVoice').textContent=voiceHints?'🔊':'🔇';
+ $('littleVoice').setAttribute('aria-pressed',String(voiceHints));$('littleVoice').onclick=()=>{career66.voice=voiceHints=!voiceHints;save66();$('littleVoice').textContent=voiceHints?'🔊':'🔇';$('littleVoice').setAttribute('aria-pressed',String(voiceHints));if(!voiceHints)window.speechSynthesis?.cancel();else littleSay('Voice help on')};
+ $('quickClose65').onclick=()=>{$('tripHelp65').hidden=true;$('quickHelp65').setAttribute('aria-expanded','false');sim.paused=false;littleHud()};
+{% endcapture -%}{%- capture corrected -%} voiceHints=!!career66.voice;$('littleVoice').textContent=voiceHints?'🔊':'🔇';
+ $('littleVoice').setAttribute('aria-pressed',String(voiceHints));$('littleVoice').onclick=()=>{career66.voice=voiceHints=!voiceHints;save66();$('littleVoice').textContent=voiceHints?'🔊':'🔇';$('littleVoice').setAttribute('aria-pressed',String(voiceHints));if(!voiceHints)stopCrewVoice(true);else littleSay('Voice help on')};
+ $('quickClose65').onclick=()=>{$('tripHelp65').hidden=true;$('quickHelp65').setAttribute('aria-expanded','false');sim.paused=false;littleHud()};
+{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%} if(!panel66.open){
   releaseInputs();shore.held.clear();roam61.slide=false;roam61.jogTouch=false;
   if(!shore.active)saveVoyage();
   document.body.classList.add('inHub66');panel66.showModal();audioStep61();tickAudio63();updateEngineSound();window.speechSynthesis?.cancel()
-{% endcapture -%}{%- capture corrected -%}function hub66(key){
- if(!panel66.open){
+ }
+{% endcapture -%}{%- capture corrected -%} if(!panel66.open){
   resetCarTouch61();releaseInputs();shore.held.clear();roam61.slide=false;roam61.jogTouch=false;
   if(!shore.active)saveVoyage();
-  document.body.classList.add('inHub66');panel66.showModal();audioStep61();tickAudio63();updateEngineSound();window.speechSynthesis?.cancel()
+  document.body.classList.add('inHub66');panel66.showModal();audioStep61();tickAudio63();updateEngineSound();stopCrewVoice()
+ }
+{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%}  if(job){
+   Object.assign(vehicles61.tanker,job.berth==='paula'?{x:12.3,z:36,yaw:Math.PI}:{x:-122.5,z:-19,yaw:.20});
+   if(!aboardLoad61())loadCatch61()
+{% endcapture -%}{%- capture corrected -%}  if(job){
+   Object.assign(vehicles61.tanker,{x:12.3,z:36,yaw:Math.PI});
+   if(!aboardLoad61())loadCatch61()
+{% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{%- capture original -%} else if(k==='motion')c.motion=!c.motion;
+ else if(k==='sound'){c.sound=!c.sound;if(!c.sound)window.speechSynthesis?.cancel();if(!shore.active&&c.sound!==soundOn)toggleEngineSound();audioStep61();updateEngineSound()}
+ else if(k==='voice')$('littleVoice').onclick();
+{% endcapture -%}{%- capture corrected -%} else if(k==='motion')c.motion=!c.motion;
+ else if(k==='sound'){c.sound=!c.sound;if(!c.sound)stopCrewVoice();if(!shore.active&&c.sound!==soundOn)toggleEngineSound();audioStep61();updateEngineSound()}
+ else if(k==='voice')$('littleVoice').onclick();
 {% endcapture -%}{%- assign sim = sim | replace_first: original, corrected -%}{{- sim -}}
