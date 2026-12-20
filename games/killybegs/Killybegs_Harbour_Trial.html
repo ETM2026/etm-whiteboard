@@ -1225,4 +1225,673 @@ function passageTime65(){return sim.quick65&&littleMode?2.4:6;}
 {% endcapture %}{% capture steam_next_14 %} }else if(k==='help'){
   body=head66('Controls & credits')+'<article class="read66"><h3>On foot and on the road</h3><p>Use WASD, arrows or the stick. Drag to look. Press F or the highlighted button to interact. V changes view. Space brakes, Shift slides the pickup or makes you jog. R recovers a vehicle. Esc opens the menu. Use Map to toggle the route.</p><h3>At sea</h3><p>Choose a guided trip and follow the action button or press F. Cast off and steam out to the fishing ground. Shoot the net and go gently ahead to tow. Haul when full. On Paula, start the pump. Steam home, tie up and unload. Skip out and Skip home are optional shortcuts. Use C for camera, I for instruments and P to pause. Visit the menu to change helm controls or save and leave.</p><h3>Pier fishing</h3><p>Tap Cast and wait. Strike on the bite, then press Reel each time the line crosses the blue zone. Aim for the centre to earn perfect catches. F works for every step.</p><h3>Working the quay</h3><p>Align forklift tips with the boxes. F lifts a pallet. Reverse to the lorry and present the forks over the bed. Press F to raise and again to release. Land fish by boat to unlock tanker runs. Follow the cyan route, stop by the receiving bay and unload. Precise mode uses the rear outlet.</p><h3>About this edition</h3><p>Killybegs Fishing Simulator · Rev 66 RC3. Local play. Simulated depths and roads. For entertainment only.</p><p>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener noreferrer">Open Database License</a>. Contains Irish Public Sector Data from Geological Survey Ireland and the Office of Public Works under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Mapzen terrain, including European Union Copernicus EU-DEM and global elevation data from USGS and NOAA. <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener noreferrer">Terrain credits</a>. Data adapted for the simulation.</p></article>'
  }
-{% endcapture %}{% assign sim = sim | replace_first: steam_orig_14, steam_next_14 %}{{- sim -}}
+{% endcapture %}{% assign sim = sim | replace_first: steam_orig_14, steam_next_14 %}{% capture all_orig_0 %}#navCard66:not([hidden]){right:17px;top:calc(80px + clamp(102px,13.24vw,162px));display:flex;gap:10px;align-items:center}
+#arrow66{font-size:23px;color:var(--gold66);display:inline-block}
+#cast66{top:21%;min-width:min(375px,90vw);border-color:#5cecd0}
+#meter66{height:18px;border-radius:7px;position:relative;background:#405465;margin:14px 0 6px}
+#meter66 i,#meter66 b{position:absolute;display:block;height:100%;background:#20baf5;border-radius:5px}
+{% endcapture %}{% capture all_new_0 %}#navCard66:not([hidden]){right:17px;top:calc(80px + clamp(102px,13.24vw,162px));display:flex;gap:10px;align-items:center}
+#arrow66{font-size:23px;color:var(--gold66);display:inline-block}
+#landHud66 #cast66{top:65px;min-width:0;width:min(370px,calc(100vw - 28px));max-width:92vw;box-sizing:border-box;border-color:#76dfcc85;background:#102e3dee;box-shadow:0 6px 20px #02162250}
+.rodEyebrow68{display:block;color:#9be2d6;font-size:10px;font-weight:800;letter-spacing:.15em;margin-bottom:4px}
+#landHud66 #catch66:not([hidden]){top:max(126px,19vh);gap:10px;background:linear-gradient(125deg,#0c2836,#194354);padding:10px 16px 10px 8px;max-width:calc(100vw - 28px);box-sizing:border-box;border-color:#96ded09c}
+#landHud66 #catch66 svg{display:block;width:clamp(83px,15vw,136px);height:auto;filter:drop-shadow(0 5px 5px #081c2bb0)}
+#catchName66{font-size:clamp(15px,3vw,21px)}
+#landHud66 #cast66[data-phase=bite]{border-color:#ffd187;background:#392c22f5;color:#fff4db}
+#landHud66 #cast66[data-phase=bite] .rodEyebrow68{color:#ffd187}
+#landHud66:has(#catch66:not([hidden])) + #prize66{top:64px;left:auto;right:14px;transform:none;font-size:12px;padding:8px 10px;max-width:45vw}
+@media(min-width:821px){#landHud66:has(#catch66:not([hidden])) + #prize66{top:66px}}
+@media(max-height:500px){#landHud66 #cast66{top:55px;width:min(300px,calc(100vw - 28px));padding:7px 10px;font-size:13px}#landHud66 #catch66:not([hidden]){top:max(112px,27vh)}}
+
+#meter66{height:18px;border-radius:7px;position:relative;background:#405465;margin:14px 0 6px}
+#meter66 i,#meter66 b{position:absolute;display:block;height:100%;background:#20baf5;border-radius:5px}
+{% endcapture %}{% assign sim = sim | replace_first: all_orig_0, all_new_0 %}{% capture all_orig_1 %}<div id="landHud66" hidden><div id="place66"></div><div id="task66" hidden></div>
+<canvas id="mini66" width="340" height="300" hidden></canvas><div id="navCard66" hidden><b id="arrow66">↑</b><span id="dist66"></span></div>
+<div id="cast66" hidden><span id="castText66"></span><div id="meter66" hidden><i id="sweet66"></i><b id="pin66"></b></div></div>
+<div id="catch66" hidden><svg viewBox="0 0 54 32"><use href="#fish66"/></svg><div><b id="catchName66"></b><small id="catchInfo66"></small></div></div></div>
+<div id="prize66" role="status" hidden></div><div id="warning66" role="alert" hidden>Storage unavailable. Progress may only last this session.</div>
+<button id="seaMenu66" hidden>☰ &nbsp; Menu</button>
+{% endcapture %}{% capture all_new_1 %}<div id="landHud66" hidden><div id="place66"></div><div id="task66" hidden></div>
+<canvas id="mini66" width="340" height="300" hidden></canvas><div id="navCard66" hidden><b id="arrow66">↑</b><span id="dist66"></span></div>
+<div id="cast66" hidden><span class="rodEyebrow68">TOWN PIER · ROD FISHING</span><span id="castText66"></span><div id="meter66" hidden><i id="sweet66"></i><b id="pin66"></b></div></div>
+<div id="catch66" hidden><div id="catchArt68"><svg viewBox="0 0 120 62" aria-hidden="true">
+<defs><linearGradient id="fishInk68" x1="0" x2="0" y1="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="var(--fish-back)"/><stop offset=".48" stop-color="var(--fish-flank)"/><stop offset=".84" stop-color="var(--fish-bone)"/><stop offset="1" stop-color="var(--fish-flank)"/></linearGradient></defs>
+<path d="M37 24l7-12q5-4 12-2l14 11M70 37l10 10 11-10" fill="var(--fish-back)" stroke="var(--fish-flank)" stroke-width="1.2"/>
+<path id="fishBody68" fill="url(#fishInk68)" stroke="#d6e5d7" stroke-width=".8" d=""/>
+<path id="fishMark68" fill="none" stroke="var(--fish-back)" stroke-width="1.55" stroke-linecap="round" opacity=".8" d=""/>
+<path d="M30 33q-1 4-5 8m9-8 12 4-7 5m-24-9h7M99 28l9-8m-8 12 9 8" fill="none" stroke="#1b364c" opacity=".7"/>
+<circle cx="23" cy="27.5" r="3.15" fill="#efe9c0"/><circle cx="22.4" cy="27.5" r="1.8" fill="#102535"/>
+</svg></div><div><span class="rodEyebrow68">CATCH LANDED</span><b id="catchName66"></b><small id="catchInfo66"></small></div></div></div>
+<div id="prize66" role="status" hidden></div><div id="warning66" role="alert" hidden>Storage unavailable. Progress may only last this session.</div>
+<button id="seaMenu66" hidden>☰ &nbsp; Menu</button>
+{% endcapture %}{% assign sim = sim | replace_first: all_orig_1, all_new_1 %}{% capture all_orig_2 %} float shoulder=(1.-smoothstep(.14,1.35+.062*max(back,0.),crest))*smoothstep(-11.,-8.,back)*exp(-max(0.,back-2.)*.034);
+ float screw=smoothstep(7.,12.,back)*exp(-max(0.,back-12.)*.031)*(1.-smoothstep(1.,3.9+.105*max(back,0.),side+(froth-.43)*2.8));
+ float plume=clamp((shoulder+screw)*speed*(.11+1.32*smoothstep(.24,.69,froth))*(.21+.95*smoothstep(.23,.66,lace)),0.,1.);
+ float crestFoam=smoothstep(.42,.86,swell/max(.16,.51*climate.y+.34*climate.z)+.49*(a-.7))*smoothstep(3.,10.,climate.x)*smoothstep(30.,550.,length(p-vec2(8.,68.)))*leeFactor;
+ c=mix(c,vec3(.78,.89,.89),crestFoam*(.22+.79*smoothstep(.25,.68,.38*rolling+.62*lace)));
+{% endcapture %}{% capture all_new_2 %} float shoulder=(1.-smoothstep(.14,1.35+.062*max(back,0.),crest))*smoothstep(-11.,-8.,back)*exp(-max(0.,back-2.)*.034);
+ float screw=smoothstep(7.,12.,back)*exp(-max(0.,back-12.)*.031)*(1.-smoothstep(1.,3.9+.105*max(back,0.),side+(froth-.43)*2.8));
+ float seaContact=smoothstep(.20,1.40,swell)*smoothstep(4.,8.,climate.x)*smoothstep(170.,720.,length(boatPos-vec2(8.,68.)))*leeFactor;
+ float breaker=(1.-smoothstep(.10,.90,abs(side-1.6-(back+9.4)*.43+(lace-.5)*.8)))*smoothstep(-10.9,-9.6,back)*(1.-smoothstep(-7.3,-4.8,back));
+ float plume=clamp((shoulder+screw)*speed*(.11+1.32*smoothstep(.24,.69,froth))*(.21+.95*smoothstep(.23,.66,lace))
+    +seaContact*breaker*speed*(.26+.73*smoothstep(.30,.73,lace)),0.,1.);
+ float crestFoam=smoothstep(.42,.86,swell/max(.16,.51*climate.y+.34*climate.z)+.49*(a-.7))*smoothstep(3.,10.,climate.x)*smoothstep(30.,550.,length(p-vec2(8.,68.)))*leeFactor;
+ c=mix(c,vec3(.78,.89,.89),crestFoam*(.22+.79*smoothstep(.25,.68,.38*rolling+.62*lace)));
+{% endcapture %}{% assign sim = sim | replace_first: all_orig_2, all_new_2 %}{% capture all_orig_3 %}  const q={x,y,z,basis,model,k,actor,ship:/^(boat|fore|trim|paula|paulaFore|molly|atlantic|antarctic|sheanne|dawn|glorna|northstar|seabird|ella|.*Trawler)$/.test(k)};
+  if(inside(cx,cy,cz,B)){q.range=Math.max(0,Math.sqrt(d2)-B*.7);view.push(q)}
+  if(mirrorFrame61||k.startsWith('shade61')||k==='easyWater'||k==='wash'||k==='lines'||k==='portHorizon'||k==='world'||k==='landmarks'||k.includes('Pane63')||k.startsWith('hill59/'))return;
+  if((cx-focus[0])**2+(cz-focus[2])**2<(B+r*1.54)**2&&B>.25)casters.push(q);
+  if(showMirror&&B>.3&&d2<(B+(wet?88:215))**2){
+{% endcapture %}{% capture all_new_3 %}  const q={x,y,z,basis,model,k,actor,ship:/^(boat|fore|trim|paula|paulaFore|molly|atlantic|antarctic|sheanne|dawn|glorna|northstar|seabird|ella|.*Trawler)$/.test(k)};
+  if(inside(cx,cy,cz,B)){q.range=Math.max(0,Math.sqrt(d2)-B*.7);view.push(q)}
+  if(mirrorFrame61||k.startsWith('shade61')||k==='easyWater'||k==='wash'||k==='bowSpray68'||k==='lines'||k==='portHorizon'||k==='world'||k==='landmarks'||k.includes('Pane63')||k.startsWith('hill59/'))return;
+  if((cx-focus[0])**2+(cz-focus[2])**2<(B+r*1.54)**2&&B>.25)casters.push(q);
+  if(showMirror&&B>.3&&d2<(B+(wet?88:215))**2){
+{% endcapture %}{% assign sim = sim | replace_first: all_orig_3, all_new_3 %}{% capture all_orig_4 %}  if(dolphinsVisible()){dolphinRig();draw('dolphins',0,0,0)}
+  if(isTied()){harbourRig();draw('lines',0,0,0);if(isPaula()&&sim.phase===2)draw('hose',0,0,0)}
+  for(const k of isPaula()?[(sim.view==='bridge'||sim.view==='cabin')?'paulaFore':'paula']:sim.view==='bridge'?['fore']:['boat','trim'])draw(k,sim.x,sim.heave,sim.z)
+ }
+{% endcapture %}{% capture all_new_4 %}  if(dolphinsVisible()){dolphinRig();draw('dolphins',0,0,0)}
+  if(isTied()){harbourRig();draw('lines',0,0,0);if(isPaula()&&sim.phase===2)draw('hose',0,0,0)}
+  bowSpray68(draw);
+  for(const k of isPaula()?[(sim.view==='bridge'||sim.view==='cabin')?'paulaFore':'paula']:sim.view==='bridge'?['fore']:['boat','trim'])draw(k,sim.x,sim.heave,sim.z)
+ }
+{% endcapture %}{% assign sim = sim | replace_first: all_orig_4, all_new_4 %}{% capture all_orig_5 %} sim[axis]+=sim[vel]*dt;
+}
+function floatHull(dt){
+ const c=Math.cos(sim.yaw),s=Math.sin(sim.yaw),amp=exposure(sim.x,sim.z);
+ const h=(x,z)=>waveHeight(sim.x+x*c-z*s,sim.z+x*s+z*c,sim.t,amp);
+{% endcapture %}{% capture all_new_5 %} sim[axis]+=sim[vel]*dt;
+}
+function legacyFloatHull68(dt){
+ const c=Math.cos(sim.yaw),s=Math.sin(sim.yaw),amp=exposure(sim.x,sim.z);
+ const h=(x,z)=>waveHeight(sim.x+x*c-z*s,sim.z+x*s+z*c,sim.t,amp);
+{% endcapture %}{% assign sim = sim | replace_first: all_orig_5, all_new_5 %}{% capture all_orig_6 %} sim.heave+=correction;
+ if(correction>0&&sim.heaveRate<0)sim.heaveRate=0;
+}
+function vesselAxes(){
+{% endcapture %}{% capture all_new_6 %} sim.heave+=correction;
+ if(correction>0&&sim.heaveRate<0)sim.heaveRate=0;
+}
+// Rough-sea ride: resolve the water under the hull, rather than snapping it upward
+// to clear the highest corner of the deck on every step.
+function floatHull(dt){
+ const tied=isTied(),e=exposure(sim.x,sim.z),paula=isPaula();
+ const u=clamp((e*(weather.sea+.63*weather.swell)-.48)/1.20,0,1),rough=tied?0:u*u*(3-2*u);
+ if(rough<.008){sim.bowWet68=0;sim.bowDrops68=null;sim.bowSample68=null;legacyFloatHull68(dt);return}
+ const a=sim.yaw,c=Math.cos(a),s=Math.sin(a),l=paula?25:8.4,b=paula?5.5:2.9,t=sim.t;
+ const h=(x,z)=>{const X=sim.x+x*c-z*s,Z=sim.z+x*s+z*c;return waveHeight(X,Z,t,exposure(X,Z))};
+ const bow=(h(-b*.43,-l*.92)+h(b*.43,-l*.92))*.35+h(0,-l*.62)*.30;
+ const stern=(h(-b*.72,l*.86)+h(b*.72,l*.86))*.35+h(0,l*.60)*.30;
+ const port=h(-b,-l*.31)*.30+h(-b,0)*.44+h(-b,l*.52)*.26;
+ const star=h(b,-l*.31)*.30+h(b,0)*.44+h(b,l*.52)*.26;
+ const mid=h(0,0),load=clamp(sim.load/HOLD_CAPACITY,0,1),base=.105-sinkage(sim.load);
+ const mass=(paula?.78:1.04)*(1-.18*load),f=h(0,-l),aft=h(0,l),hp=h(-b,0),hs=h(b,0);
+ const oldMean=(f+aft+hp+hs)*.25,newMean=mid*.34+(bow+stern)*.19+(port+star)*.14;
+ const axes=vesselAxes();let pressure=0;
+ for(const side of [-1,1])for(const pos of [-.66,.08,.65]){
+  const p=aboard(side*b*.82,paula?2.45:.66,l*pos,axes);
+  const immersion=Math.max(0,waveHeight(p[0],p[2],t)-p[1]);
+  pressure+=immersion*immersion/(.8+immersion);
+ }
+ spring('heave',base+mix(oldMean,newMean+Math.min(paula?1.10:1.45,pressure*.22),rough),2.02*mass,.68,dt);
+ const pitch=mix(Math.atan2(f-aft,2*l),Math.atan2(bow-stern,1.66*l)*1.13,rough)+Math.abs(sim.v)*.0011;
+ const roll=mix(Math.atan2(hs-hp,2*b)*1.12,Math.atan2(star-port,2*b)*1.16,rough)-sim.v*sim.omega*.065-.115*liftWeight();
+ spring('pitch',clamp(pitch,paula?-.18:-.26,paula?.18:.26),1.69*mass,.61,dt);
+ spring('roll',clamp(roll,paula?-.30:-.38,paula?.30:.38),1.68*mass,paula?.56:.49,dt);
+ // Leave a bounded emergency floor far above the normal ride calculation.
+ const floor=mid+base-(paula?4.8:2.3);
+ if(sim.heave<floor){sim.heave=floor;sim.heaveRate=Math.max(0,sim.heaveRate)}
+ const p=aboard(0,paula?.78:.42,-l*.98),w=waveHeight(p[0],p[2],t),inlet=w-p[1];
+ const previous=sim.bowSample68,closing=previous==null?0:(inlet-previous)/Math.max(dt,.001);
+ sim.bowSample68=inlet;
+ const water=rough*clamp((inlet+.23)*1.65,0,1)*clamp((closing+.24)*.67,0,1)*clamp(.24+Math.max(0,sim.v)*.25,0,1);
+ sim.bowWet68=mix(sim.bowWet68||0,water,1-Math.exp(-dt*(water>(sim.bowWet68||0)?9:3)));
+ if(!career66.motion||sim.bowWet68<.12||t<(sim.bowNext68||0))return;
+ sim.bowNext68=t+.085;
+ const drops=(sim.bowDrops68||[]).filter(d=>t-d[3]<.83);
+ for(let i=0;i<5&&drops.length<45;i++){
+  const side=i%2?1:-1,r=seaSin(t*17+i*2.39),q=seaSin(t*13+i*3.1),u=.47+(i%3)*.17;
+  const X=p[0]+side*c*(.22+u*b*.49),Z=p[2]+side*s*(.22+u*b*.49);
+  drops.push([X,w+.09,Z,t,side*c*(1.95+.58*r)+s*(1+.35*q)+weather.dx*.8,
+   (1.45+1.6*sim.bowWet68)*(paula?1.25:1)+u*.62,
+   side*s*(1.95+.58*r)-c*(1+.35*q)+weather.dz*.8,.043+u*.039]);
+ }
+ sim.bowDrops68=drops;
+}
+let bowSprayStamp68='';
+function bowSpray68(draw){
+ const drops=sim.bowDrops68,t=sim.t;
+ if(!career66.motion||!drops?.some(d=>t-d[3]>=0&&t-d[3]<.83))return;
+ const stamp=Math.floor(t*27)+'/'+vessel.name+'/'+sim.tripId;
+ if(bowSprayStamp68!==stamp){
+  bowSprayStamp68=stamp;
+  const m=meshBuilder();
+  let n=0;
+  for(const [x,y,z,start,vx,vy,vz,size] of drops){
+   const f=t-start;if(f<0||f>.83)continue;
+   const X=x+vx*f,Y=y+vy*f-4.9*f*f,Z=z+vz*f;
+   if(Y<waveHeight(X,Z,t)+.065)continue;
+   const r=size*clamp(1-f*.9,.12,1),h=r*(1.5+f*.42),shade=n++%3;
+   m.solid([X-sim.x,Y,Z-sim.z],[r,h,r*.72],[[225,239,236],[191,211,213],[211,226,225]][shade]);
+  }
+  if(!n){bowSprayStamp68='';return}
+  m.upload('bowSpray68');
+ }
+ draw('bowSpray68',sim.x,0,sim.z);
+}
+function vesselAxes(){
+{% endcapture %}{% assign sim = sim | replace_first: all_orig_6, all_new_6 %}{% capture all_orig_7 %} if(!sim.family||foot.mode!=='helm'||sim.phase===5)return;
+ if(sim.phase===3){if(!keep(boatKey(),null))saveWarning66();return;}
+ const state={...sim};for(const name of ['wakeTracks','fast','paused','chart'])delete state[name];
+ const record={state,armed:easyNetTrip===sim,settings:{...settings},weather:{...weather},when:Date.now()};
+ if(!keep(boatKey(),record)){if(!keep(boatKey(),{...record,state:{...state,landingPhoto:'',dolphinPhoto:''}}))saveWarning66();sessionFiles.set(boatKey(),record);}
+{% endcapture %}{% capture all_new_7 %} if(!sim.family||foot.mode!=='helm'||sim.phase===5)return;
+ if(sim.phase===3){if(!keep(boatKey(),null))saveWarning66();return;}
+ const state={...sim};for(const name of ['wakeTracks','fast','paused','chart','bowDrops68','bowWet68','bowNext68','bowSample68'])delete state[name];
+ const record={state,armed:easyNetTrip===sim,settings:{...settings},weather:{...weather},when:Date.now()};
+ if(!keep(boatKey(),record)){if(!keep(boatKey(),{...record,state:{...state,landingPhoto:'',dolphinPhoto:''}}))saveWarning66();sessionFiles.set(boatKey(),record);}
+{% endcapture %}{% assign sim = sim | replace_first: all_orig_7, all_new_7 %}{% capture all_orig_8 %}  }
+ }
+ for(const side of [-1,1])for(let j=0;j<14;j++){
+  const edge=(i,out)=>{const u=i/14;return point(side*(B*(.10+1.38*Math.sin(u*1.48))+out*speed*(.45+1.35*Math.sin(u*3.14))),L*(-1.04+.82*u),.13+speed*(out?.18:.95)*Math.sin(u*3.14));};
+  if(speed>.08)m.quad(edge(j,0),edge(j,1),edge(j+1,1),edge(j+1,0),j%4?[210,228,220]:[168,199,199]);
+ }
+ for(const side of [-1,1])for(let i=0;i<32;i++){
+{% endcapture %}{% capture all_new_8 %}  }
+ }
+ const stormWash68=clamp((weather.open*(weather.sea+.63*weather.swell)-.52)/1.4,0,1);
+ for(const side of [-1,1])for(let j=0;j<14;j++){
+  const edge=(i,out)=>{const u=i/14;return point(side*(B*(.10+1.38*Math.sin(u*1.48))+out*speed*(.45+1.35*Math.sin(u*3.14))),L*(-1.04+.82*u),.13+speed*(out?.18:.95)*Math.sin(u*3.14));};
+  if(speed>.08&&stormWash68<.08)m.quad(edge(j,0),edge(j,1),edge(j+1,1),edge(j+1,0),j%4?[210,228,220]:[168,199,199]);
+  else if(speed>.08){
+   for(let k=0;k<4;k++){
+    const u=(j+.17+k*.17)/14,jitter=seaSin(j*4.35+k*2.39+t*2.12);
+    const x=side*B*(.11+1.24*Math.sin(u*1.48)+.17*jitter),z=L*(-1.01+.80*u);
+    const width=(.19+.23*(1+jitter))*speed,depth=(.25+.46*u)*speed;
+    const foam=[166+20*(k%3),196+10*(k%3),200+8*(k%3)];
+    m.quad(point(x-width,z,.12),point(x,z-depth,.10),point(x+width,z,.13),point(x+.10*side,z+depth,.10),foam);
+   }
+  }
+ }
+ for(const side of [-1,1])for(let i=0;i<32;i++){
+{% endcapture %}{% assign sim = sim | replace_first: all_orig_8, all_new_8 %}{% capture all_orig_9 %}function extraActors(draw){drawTown66(draw);drawShoreWall57(draw);drawParkTiles(draw);drawCar57(draw);
+ if(shore.active&&shore.z< -355){if(shore.parked)draw('reviewCar','shoreCar');return;}
+ drawSharedHarbour60(draw);drawEasyWater(draw);if(sim.leg==='shoot'||!gl&&(Math.abs(sim.v)>.28||sim.wakeTracks?.some(track=>track.length))){washRig();draw('wash','wash');}const crewState=[vessel.name,isTied(),sim.leg==='haul',skipperWatching()].join('/');
+ if(deckhandVessel!==crewState){const m=meshBuilder();deckCrew(m);m.upload('deckhand');deckhandVessel=crewState;}
+ if(sim.view!=='bridge')draw('deckhand','deckhand');draw('landmarks','landmarks');if(range()<1000)draw('visitor',isPaula()?'boat':'paula');if(mateVisible())draw('molly','molly');else if(!sim.mate&&range()<1000)draw('townMolly','molly');
+{% endcapture %}{% capture all_new_9 %}function extraActors(draw){drawTown66(draw);drawShoreWall57(draw);drawParkTiles(draw);drawCar57(draw);
+ if(shore.active&&shore.z< -355){if(shore.parked)draw('reviewCar','shoreCar');return;}
+ drawSharedHarbour60(draw);drawEasyWater(draw);if(!gl)bowSpray68((k,x,y,z)=>{poses61.set(k,[x,y,z,0]);draw(k,k)});if(sim.leg==='shoot'||!gl&&(Math.abs(sim.v)>.28||sim.wakeTracks?.some(track=>track.length))){washRig();draw('wash','wash');}const crewState=[vessel.name,isTied(),sim.leg==='haul',skipperWatching()].join('/');
+ if(deckhandVessel!==crewState){const m=meshBuilder();deckCrew(m);m.upload('deckhand');deckhandVessel=crewState;}
+ if(sim.view!=='bridge')draw('deckhand','deckhand');draw('landmarks','landmarks');if(range()<1000)draw('visitor',isPaula()?'boat':'paula');if(mateVisible())draw('molly','molly');else if(!sim.mate&&range()<1000)draw('townMolly','molly');
+{% endcapture %}{% assign sim = sim | replace_first: all_orig_9, all_new_9 %}{% capture all_orig_10 %} if(!roam61.begun)return;
+ for(const [k,v] of Object.entries(vehicles61))drawVehicle61(draw,k,v,shore.active&&shore.driving&&roam61.vehicle===k);
+ if(shore.active&&!shore.driving){const h=plateGround61(shore.x,shore.z);drawWalker62(draw);if(roam61.fish)putActor61(draw,'roam/rod','rod61'+(roam61.fish.phase!=='wait'?2:1),shore.x,h,shore.z,shore.yaw);}
+ drawActivity61(draw);
+}
+{% endcapture %}{% capture all_new_10 %} if(!roam61.begun)return;
+ for(const [k,v] of Object.entries(vehicles61))drawVehicle61(draw,k,v,shore.active&&shore.driving&&roam61.vehicle===k);
+ if(shore.active&&!shore.driving){const h=plateGround61(shore.x,shore.z);drawWalker62(draw);if(roam61.fish)paintRod68(draw,roam61.fish);}
+ drawActivity61(draw);
+}
+{% endcapture %}{% assign sim = sim | replace_first: all_orig_10, all_new_10 %}{% capture all_orig_11 %} geometry61('buoy61',(m,b)=>{m.tube([0,.13,0],[0,.42,0],.22,[237,98,21],18);m.solid([0,.43,0],[.22,.18,.22],[247,115,28]);ring61(m,(x,h)=>[x,.63+h,0],.063,.024,[49,58,55]);});
+ makeWalker62();makeAvatar64();
+ for(let i=0;i<3;i++)geometry61('rod61'+i,(m)=>{let prev=[.22,.98,-.19];for(let j=1;j<=8;j++){let t=j/8,next=[.22+.36*t,1+1.12*t-(.12+i*.18)*t*t,-.19-2.6*t];m.tube(prev,next,.024*(1-.69*t),[73,90,88],5);prev=next;}});
+}
+function hall61(){
+{% endcapture %}{% capture all_new_11 %} geometry61('buoy61',(m,b)=>{m.tube([0,.13,0],[0,.42,0],.22,[237,98,21],18);m.solid([0,.43,0],[.22,.18,.22],[247,115,28]);ring61(m,(x,h)=>[x,.63+h,0],.063,.024,[49,58,55]);});
+ makeWalker62();makeAvatar64();
+ for(let i=0;i<3;i++)geometry61('rod61'+i,m=>{
+  const wood=[157,112,68],carbon=[41,58,66],ring=[182,204,205];
+  m.tube([-.03,-.05,.39],[0,0,-.055],.047,wood,9);
+  m.tube([-.028,-.047,.33],[-.033,-.054,.42],.053,[37,45,46],9);
+  m.tube([.02,-.075,-.075],[.02,-.157,-.075],.037,carbon,8);
+  m.tube([-.067,-.168,-.075],[.085,-.168,-.075],.073,ring,12);
+  m.tube([.06,-.168,-.075],[.101,-.168,-.075],.049,[76,96,98],12);
+  let prev=rodBlank68(0,i);
+  for(let j=1;j<=14;j++){
+   const t=j/14,next=rodBlank68(t,i),rad=.029*(1-.73*t);
+   m.tube(prev,next,rad,j>=13?[231,133,61]:carbon,7);
+   if([3,5,8,11,14].includes(j)){
+    const [x,y,z]=next,c=rad+.025;
+    m.tube(next,[x,y-c,z],.007,ring,5);
+    for(let k=0;k<8;k++){const a=k*Math.PI/4,d=(k+1)*Math.PI/4;m.tube([x+c*.44*Math.cos(a),y-c+c*.44*Math.sin(a),z],[x+c*.44*Math.cos(d),y-c+c*.44*Math.sin(d),z],.006,ring,5)}
+   }
+   prev=next
+  }
+ });
+}
+function hall61(){
+{% endcapture %}{% assign sim = sim | replace_first: all_orig_11, all_new_11 %}{% capture all_orig_12 %}
+function context61(){
+ if(!shore.driving&&roam61.fish)return ['⚓',({wait:'Reel in',bite:'Strike!',fight:'Reel!'})[roam61.fish.phase],cast61];
+ const h=roam61.hide;
+ if(!shore.driving&&h?.phase==='hide')return ['🟠','Hide buoy',hideAction61];
+{% endcapture %}{% capture all_new_12 %}
+function context61(){
+ if(!shore.driving&&roam61.fish)return ['🎣',({wait:'Reel in',bite:'Strike!',fight:'Reel!'})[roam61.fish.phase],cast61];
+ const h=roam61.hide;
+ if(!shore.driving&&h?.phase==='hide')return ['🟠','Hide buoy',hideAction61];
+{% endcapture %}{% assign sim = sim | replace_first: all_orig_12, all_new_12 %}{% capture all_orig_13 %}  const elbow=[shoulder[0]+s*.032,shoulder[1]-.281+Math.abs(swing)*.17,shoulder[2]+swing*.62+.015],wrist=[elbow[0]-s*.020,elbow[1]-.236+.048*run+.028*amp,elbow[2]+swing*.70-.071-.047*run-s*.017*(1-amp)];
+  if(s===1&&reach){elbow[1]+=.09*reach;elbow[2]-=.10*reach;wrist[1]+=.20*reach;wrist[2]-=.24*reach;}if(sit){elbow[2]-=.12*sit;wrist[1]+=.22*sit;wrist[2]-=.23*sit;}if(worker&&worker.wave&&s===1){elbow[0]+=.068;elbow[1]+=.16;elbow[2]-=.15;wrist[0]=elbow[0]+.03+.035*Math.sin(t*5);wrist[1]=elbow[1]+.23;wrist[2]=elbow[2]-.05;}
+  limb('upper'+s,'upper',shoulder,elbow);limb('fore'+s,'fore',elbow,wrist);at('hand'+s,'hand'+s,wrist);
+ }
+{% endcapture %}{% capture all_new_13 %}  const elbow=[shoulder[0]+s*.032,shoulder[1]-.281+Math.abs(swing)*.17,shoulder[2]+swing*.62+.015],wrist=[elbow[0]-s*.020,elbow[1]-.236+.048*run+.028*amp,elbow[2]+swing*.70-.071-.047*run-s*.017*(1-amp)];
+  if(s===1&&reach){elbow[1]+=.09*reach;elbow[2]-=.10*reach;wrist[1]+=.20*reach;wrist[2]-=.24*reach;}if(sit){elbow[2]-=.12*sit;wrist[1]+=.22*sit;wrist[2]-=.23*sit;}if(worker&&worker.wave&&s===1){elbow[0]+=.068;elbow[1]+=.16;elbow[2]-=.15;wrist[0]=elbow[0]+.03+.035*Math.sin(t*5);wrist[1]=elbow[1]+.23;wrist[2]=elbow[2]-.05;}
+  if(!worker&&roam61.fish){
+   const {grip,angle}=rodPose68(roam61.fish);
+   const lift=grip[1]-1.173;
+   Object.assign(wrist,s===1?grip:[.045,1.00+lift,-.425]);
+   Object.assign(elbow,[s===1?.277:-.163,1.065+lift*.68,-.10+(s<0?-.08:0)]);
+  }
+  limb('upper'+s,'upper',shoulder,elbow);limb('fore'+s,'fore',elbow,wrist);at('hand'+s,'hand'+s,wrist);
+ }
+{% endcapture %}{% assign sim = sim | replace_first: all_orig_13, all_new_13 %}{% capture all_orig_14 %} reward66('trips',40+Math.min(100,Math.floor(kg/1000))+(kg>=landedKg(orderTonnes())?35:0),'Catch landed');
+}
+function cast66label(s){const n=$('castText66');if(n.textContent!==s)n.textContent=s}
+function pierEnd66(message){
+ roam61.fish=null;streak66=0;$('cast66').hidden=true;msg61(message,3);ding61(170,.17)
+{% endcapture %}{% capture all_new_14 %} reward66('trips',40+Math.min(100,Math.floor(kg/1000))+(kg>=landedKg(orderTonnes())?35:0),'Catch landed');
+}
+function cast66label(s){const n=$('castText66'),p=$('cast66'),phase=roam61.fish?.phase||'wait';if(n.textContent!==s)n.textContent=s;if(p.dataset.phase!==phase)p.dataset.phase=phase}
+function pierEnd66(message){
+ roam61.fish=null;streak66=0;$('cast66').hidden=true;msg61(message,3);ding61(170,.17)
+{% endcapture %}{% assign sim = sim | replace_first: all_orig_14, all_new_14 %}{% capture all_orig_15 %} if(!f){
+  if(!atWater61()||shore.driving){msg61('Walk to the water at Town Pier');return}
+  walkV63=0;roam61.activity='rod';$('catch66').hidden=true;
+  const lure=c.lure,rare=lure==='copper'&&c.xp>=150,slow=lure==='float'&&c.xp>=300;
+  const idx=Math.min(5,Math.floor(6*Math.pow(Math.random(),rare?1.03:1.75)));
+  const target=fish66[idx],width=target[4]+(slow?.11:0)-(rare?.055:0);
+  roam61.fish={phase:'wait',idx,bite:roam61.clock+1.6+Math.random()*2.2,until:0,n:0,perfect:true,required:idx>=4?3:2,
+  x:shore.x,z:shore.z,centre:.36+Math.random()*.32,width,speed:(slow?.52:rare?.84:.68)+idx*.044};
+  ding61(300,.09);$('cast66').hidden=false;cast66label('Line out  ·  Watch the float');$('meter66').hidden=true;
+{% endcapture %}{% capture all_new_15 %} if(!f){
+  if(!atWater61()||shore.driving){msg61('Walk to the water at Town Pier');return}
+  walkV63=0;roam61.activity='rod';$('catch66').hidden=true;msg61('',0);
+  const lure=c.lure,rare=lure==='copper'&&c.xp>=150,slow=lure==='float'&&c.xp>=300;
+  const idx=Math.min(5,Math.floor(6*Math.pow(Math.random(),rare?1.03:1.75)));
+  const target=fish66[idx],width=target[4]+(slow?.11:0)-(rare?.055:0);
+  const az=shore.yaw,side=[Math.cos(az),Math.sin(az)];
+  const direction=[az,az+.42,az-.42,az+.86,az-.86,az+1.4,az-1.4,az+Math.PI].find(a=>[9,12].every(d=>{
+   const p=world61(shore.x,shore.z,a,0,-d);
+   return !landAllowed(...p,true)&&plateGround61(...p)<.36
+  }))??az;
+  const water=world61(shore.x,shore.z,direction,.35,-12.1),near=world61(shore.x,shore.z,direction,.25,-8.4);
+  roam61.fish={phase:'wait',idx,castAt:roam61.clock,water,near,side,bite:roam61.clock+1.6+Math.random()*2.2,until:0,n:0,perfect:true,required:idx>=4?3:2,
+  x:shore.x,z:shore.z,centre:.36+Math.random()*.32,width,speed:(slow?.52:rare?.84:.68)+idx*.044};
+  ding61(300,.09);$('cast66').hidden=false;cast66label('Line out  ·  Watch the float');$('meter66').hidden=true;
+{% endcapture %}{% assign sim = sim | replace_first: all_orig_15, all_new_15 %}{% capture all_orig_16 %} if(err>f.width/2){f.perfect=false;f.until-=1.4;f.miss=roam61.clock+.45;ding61(180,.1);return}
+ if(err>f.width*.28)f.perfect=false;
+ if(++f.n<f.required){f.start=roam61.clock;f.centre=f.centre>.5?.34:.67;f.pos=0;ding61(660+f.n*80,.16);return}
+ const [name,lo,hi,col]=fish66[f.idx],kg=+(lo+(hi-lo)*(.83*Math.random()+(f.perfect?.17:0))).toFixed(2);
+ const record=!c.best[name]||kg>c.best[name];if(record)c.best[name]=kg;
+{% endcapture %}{% capture all_new_16 %} if(err>f.width/2){f.perfect=false;f.until-=1.4;f.miss=roam61.clock+.45;ding61(180,.1);return}
+ if(err>f.width*.28)f.perfect=false;
+ if(++f.n<f.required){f.reelAt=roam61.clock;f.start=roam61.clock;f.centre=f.centre>.5?.34:.67;f.pos=0;ding61(660+f.n*80,.16);return}
+ const [name,lo,hi,col]=fish66[f.idx],kg=+(lo+(hi-lo)*(.83*Math.random()+(f.perfect?.17:0))).toFixed(2);
+ const record=!c.best[name]||kg>c.best[name];if(record)c.best[name]=kg;
+{% endcapture %}{% assign sim = sim | replace_first: all_orig_16, all_new_16 %}{% capture all_orig_17 %} const points=12+f.idx*3+(f.perfect?10:0)+Math.min(10,2*(streak66-1));reward66('fish',points,name);
+ $('catchName66').textContent=name+'   ·   '+kg.toFixed(2)+' kg';$('catchInfo66').textContent=(record?'Personal best  ·  ':'')+(f.perfect?'Perfect  ·  ':'')+'Streak '+streak66;
+ $('catch66').style.setProperty('--scale66',col);$('catch66').hidden=false;clearTimeout(flashTimer66);flashTimer66=setTimeout(()=>$('catch66').hidden=true,4100);
+}
+function pierStep66(dt){
+{% endcapture %}{% capture all_new_17 %} const points=12+f.idx*3+(f.perfect?10:0)+Math.min(10,2*(streak66-1));reward66('fish',points,name);
+ $('catchName66').textContent=name+'   ·   '+kg.toFixed(2)+' kg';$('catchInfo66').textContent=(record?'Personal best  ·  ':'')+(f.perfect?'Perfect  ·  ':'')+'Streak '+streak66;
+ renderFish68(f.idx);$('catch66').style.setProperty('--scale66',col);$('catch66').hidden=false;clearTimeout(flashTimer66);flashTimer66=setTimeout(()=>$('catch66').hidden=true,4100);
+}
+function pierStep66(dt){
+{% endcapture %}{% assign sim = sim | replace_first: all_orig_17, all_new_17 %}{% capture all_orig_18 %}  const r=tour66;r.elapsed+=dt;
+  const next=r.gates[r.i];
+  const finishing=r.id==='schoolfire'&&r.i===r.gates.length-1;
+  if(next&&near61(...next)<(finishing?6:r.radius)&&(!finishing||Math.abs(shore.speed)<.58)){
+   r.i++;ding61(490+40*r.i,.14);lastMap66=-1;
+{% endcapture %}{% capture all_new_18 %}  const r=tour66;r.elapsed+=dt;
+  const next=r.gates[r.i];
+  const finishing=(r.id==='schoolfire'||r.id==='tarapark')&&r.i===r.gates.length-1;
+  if(next&&near61(...next)<(finishing?6:r.radius)&&(!finishing||Math.abs(shore.speed)<.58)){
+   r.i++;ding61(490+40*r.i,.14);lastMap66=-1;
+{% endcapture %}{% assign sim = sim | replace_first: all_orig_18, all_new_18 %}{% capture all_orig_19 %}    const t=+r.elapsed.toFixed(1),record=!career66.toursDone[r.id]||t<career66.toursDone[r.id];
+    if(record)career66.toursDone[r.id]=t;reward66('tours',55,r.title);
+    msg61((r.id==='schoolfire'?'Arrived at Killybegs Fire Station · ':record?'Personal best · ':'Drive complete · ')+t+' s',7);
+    tour66=goal66=null;route66=[];roam61.activity='';$('navCard66').hidden=true
+   }else goal66=r.gates[r.i]
+{% endcapture %}{% capture all_new_19 %}    const t=+r.elapsed.toFixed(1),record=!career66.toursDone[r.id]||t<career66.toursDone[r.id];
+    if(record)career66.toursDone[r.id]=t;reward66('tours',55,r.title);
+    msg61((r.id==='schoolfire'?'Arrived at Killybegs Fire Station · ':r.id==='tarapark'?'Arrived at Parkhead · ':record?'Personal best · ':'Drive complete · ')+t+' s',7);
+    tour66=goal66=null;route66=[];roam61.activity='';$('navCard66').hidden=true
+   }else goal66=r.gates[r.i]
+{% endcapture %}{% assign sim = sim | replace_first: all_orig_19, all_new_19 %}{% capture all_orig_20 %} if(!land)return;
+ const v=shore.driving,site=factories61.find(f=>near61(f.x,f.z)<20);
+ const place=site?site.name:near61(...home61)<72?'Parkhead':near61(...pier61)<55?'Town Pier':near61(1,48)<48?'Landing Pier':area56(shore.x,shore.z);
+ const line=(v?(shore.speed<-.08?'R  ':'')+Math.round(Math.abs(shore.speed)*3.6)+' km/h':'On foot')+'   /   '+place;
+ if($('place66').textContent!==line)$('place66').textContent=line;
+{% endcapture %}{% capture all_new_20 %} if(!land)return;
+ const v=shore.driving,site=factories61.find(f=>near61(f.x,f.z)<20);
+ const place=tour66?.id==='tarapark'?routePoint(routePosition(shore.x,shore.z).s)[4].replace('Road to Parkhead','Parkhead approach').replace('R263','Shore Road'):site?site.name:near61(...home61)<72?'Parkhead':near61(...pier61)<55?'Town Pier':near61(1,48)<48?'Landing Pier':area56(shore.x,shore.z);
+ const line=(v?(shore.speed<-.08?'R  ':'')+Math.round(Math.abs(shore.speed)*3.6)+' km/h':'On foot')+'   /   '+place;
+ if($('place66').textContent!==line)$('place66').textContent=line;
+{% endcapture %}{% assign sim = sim | replace_first: all_orig_20, all_new_20 %}{% capture all_orig_21 %} tour66?tour66.title+'   ·   '+tour66.i+'/'+tour66.gates.length+'   ·   '+tour66.elapsed.toFixed(1)+' s':
+ cones66?'Slalom   ·   Gate '+(cones66.index+1)+'/5   ·   '+cones66.time.toFixed(1)+' s':
+ a==='rod'&&!roam61.fish&&!travel63?(atWater61()?'Cast from the pier   /   F or Cast':'Return to the pier to cast'):
+ a==='fork'?(roam61.pallets.every(p=>p.loaded)?'Flatbed loaded  ·  Job complete':roam61.palletHeld!==null?'Take pallet to flatbed  ·  F to raise and drop':'Line up forks  ·  F to lift  ·  '+roam61.pallets.filter(p=>p.loaded).length+'/3'):
+ a==='freight'?freightHint66():'';
+{% endcapture %}{% capture all_new_21 %} tour66?tour66.title+'   ·   '+tour66.i+'/'+tour66.gates.length+'   ·   '+tour66.elapsed.toFixed(1)+' s':
+ cones66?'Slalom   ·   Gate '+(cones66.index+1)+'/5   ·   '+cones66.time.toFixed(1)+' s':
+ a==='rod'&&!roam61.fish&&!travel63&&$('catch66').hidden?(atWater61()?'Cast from the pier   /   F or Cast':'Return to the pier to cast'):
+ a==='fork'?(roam61.pallets.every(p=>p.loaded)?'Flatbed loaded  ·  Job complete':roam61.palletHeld!==null?'Take pallet to flatbed  ·  F to raise and drop':'Line up forks  ·  F to lift  ·  '+roam61.pallets.filter(p=>p.loaded).length+'/3'):
+ a==='freight'?freightHint66():'';
+{% endcapture %}{% assign sim = sim | replace_first: all_orig_21, all_new_21 %}{% capture all_orig_22 %}// grid; recreations are drawn from the council campus photo and Geograph.
+function stationShell68(key,bytes){
+ const ahoy=key==='harbour56/-4/1', marina=/^finish63L?\/-3\/0$/.test(key);
+ const taraShore=key==='harbour56/-1/-1',taraTown=/^finish63L?\/-1\/-1$/.test(key);
+{% endcapture %}{% capture all_new_22 %}// grid; recreations are drawn from the council campus photo and Geograph.
+function stationShell68(key,bytes){
+ if(/^park\/[45]\/-(?:8|9)$/.test(key)){
+  const panels=[
+   [610.95,625.42,-994.12,-979.60,[-4,-13,-22]],
+   [624.20,638.34,-1017.04,-1003.89,[-18,-9,-3]],
+   [626.91,641.25,-1025.39,-1011.94,[0,-11,-24]],
+   [633.94,648.12,-1038.78,-1025.25,[-19,-10,-2]],
+   [637.15,651.58,-1046.70,-1032.79,[0,-6,-16]],
+   [644.72,658.91,-1059.43,-1045.82,[-13,-8,2]]
+  ];
+  const f=new Float32Array(bytes),rgb=new Uint8Array(bytes);
+  for(let i=0;i<f.length;i+=15){
+   const ix=[i,i+5,i+10],ys=ix.map(j=>f[j+1]);
+   if(Math.min(...ys)<35||Math.max(...ys)>46||Math.max(...ys)-Math.min(...ys)<1.40)continue;
+   const hit=panels.find(([x,X,z,Z])=>ix.every(j=>f[j]>x&&f[j]<X&&f[j+2]>z&&f[j+2]<Z));
+   if(!hit)continue;
+   if(!ix.every(j=>{const c=j*4+16,r=rgb[c],g=rgb[c+1],b=rgb[c+2];return r>156&&g>153&&b>132&&Math.max(r,g,b)-Math.min(r,g,b)<31;}))continue;
+   for(const j of ix){const off=j*4+16;hit[4].forEach((v,k)=>rgb[off+k]=clamp(rgb[off+k]+v,0,255));}
+  }
+  return bytes;
+ }
+ const ahoy=key==='harbour56/-4/1', marina=/^finish63L?\/-3\/0$/.test(key);
+ const taraShore=key==='harbour56/-1/-1',taraTown=/^finish63L?\/-1\/-1$/.test(key);
+{% endcapture %}{% assign sim = sim | replace_first: all_orig_22, all_new_22 %}{% capture all_orig_23 %}  build('drive68/verge',-405,353,m);
+ }
+}
+function drawDrive68(draw){
+{% endcapture %}{% capture all_new_23 %}  build('drive68/verge',-405,353,m);
+ }
+ // Tara to Parkhead: local roadside meshes, culled with the other landmark details.
+ {
+  const cream=[220,215,196], stone=[114,111,101], coping=[152,150,137], rail=[55,76,89],
+   kerb=[165,165,153], path=[151,150,142], letter=[234,232,211],
+   paint=[210,203,148], grass=[83,110,61];
+  const home=homeNav.route;
+  const along=s=>{
+   let i=1,j=home.length-1;
+   while(i<j){const k=(i+j)>>1;if(home[k][3]<s)i=k+1;else j=k;}
+   const a=home[i-1],b=home[i],f=clamp((s-a[3])/(b[3]-a[3]||1),0,1);
+   return [mix(a[0],b[0],f),mix(a[1],b[1],f),mix(a[2],b[2],f)];
+  };
+  function at(s,u,h=0,road=false){
+   const [x,z]=along(s),a=along(s-1.6),b=along(s+1.6),dx=b[0]-a[0],dz=b[1]-a[1],n=Math.hypot(dx,dz)||1;
+   const X=x-dz/n*u,Z=z+dx/n*u;
+   const y=road?(roadSample(X,Z,false)?.h??landHeight(X,Z)):landHeight(X,Z);
+   return [X,y+h,Z];
+  }
+  const inHouse=([x,,z])=>(houseCells.get(parkCellKey(x,z))||[]).some(poly=>pointIn(x,z,poly));
+  const clear=p=>!inHouse(p)&&!roadSample(p[0],p[2],false)&&!wet63(p[0],p[2]);
+  const pie=(m,a,b,u,v,h=0,road=false,col=path)=>{
+   const p=[at(a,u,h,road),at(b,u,h,road),at(b,v,h,road),at(a,v,h,road)];
+   if(road||p.every(q=>!inHouse(q)&&!wet63(q[0],q[2])))m.quad(...p,col);
+  };
+  function wall(m,start,end,u,height,fence=false){
+   for(let s=start,i=0;s<end-.3;i++){
+    const t=Math.min(end,s+.84+(i*19%11)*.047), side=Math.sign(u);
+    const A=at(s,u), B=at(t,u), C=at(t,u+side*.38), D=at(s,u+side*.38);
+    if([A,B,C,D].every(clear)){
+     const hi=height+.049*Math.sin(i*1.65), lift=(p,h)=>[p[0],p[1]+h,p[2]];
+     m.quad(A,B,lift(B,hi),lift(A,hi),stone);m.quad(D,lift(D,hi),lift(C,hi),C,[91,92,82]);
+     m.quad(lift(A,hi),lift(B,hi),lift(C,hi),lift(D,hi),coping);
+     // Irregular coursed faces: stagger joints, keep mortar visible.
+     for(let row=0;row<Math.ceil(hi/.21);row++){
+      const lo=row*.21+.025,high=Math.min(hi-.045,lo+.164);if(high<=lo)continue;
+      for(let j=0;j<3;j++){
+       const a=s+(t-s)*(j/3+.017),b=s+(t-s)*((j+1)/3-.021);
+       const hue=((i*19+row*13+j*31)%36)-13, colour=[141+hue,135+hue,122+hue];
+       m.quad(at(a,u-side*.017,lo),at(b,u-side*.017,lo),at(b,u-side*.017,high),at(a,u-side*.017,high),colour);
+      }
+     }
+     if(fence){
+      const U=u+side*.08;
+      for(const h of [hi+.29,hi+.87])m.tube(at(s,U,h),at(t,U,h),.025,rail,5);
+      for(const f of [.12,.42,.72])m.tube(at(mix(s,t,f),U,hi),at(mix(s,t,f),U,hi+.89),.019,rail,5);
+     }
+    }
+    s=t;
+   }
+  }
+  function plant(m,s,u,i){
+   const p=at(s,u);if(!clear(p))return;
+   const [x,y,z]=p;
+   for(let j=0;j<4;j++)m.solid([x+.32*Math.sin(i+j),y+.25+.11*(j%3),z+.29*Math.cos(i+j)],[.36+j*.031,.29+j*.046,.33+j*.045],j%2?[77,115,62]:[58,94,55]);
+  }
+  function sign(m,s,u,name,back,wide=3.0,h=1.16){
+   const [x,y,z]=at(s,u),a=along(s-2),b=along(s+2),d=Math.hypot(b[0]-a[0],b[1]-a[1])||1;
+   const dx=(b[0]-a[0])/d,dz=(b[1]-a[1])/d,p=(U,H,V)=>[x-dz*U-dx*V,y+H,z+dx*U-dz*V];
+   for(const at of [-wide*.40,wide*.40])m.tube(p(at,0,0),p(at,h+.12,0),.052,[85,91,84],7);
+   slab(m,p,-wide/2,wide/2,h-.27,h+.30,-.08,.08,coping);
+   slab(m,p,-wide/2+.065,wide/2-.065,h-.21,h+.236,.081,.093,back);
+   textMesh68(m,p,name,0,h-.108,.100,Math.min(.043,(wide-.23)/(name.length*6)),letter);
+  }
+  {
+   const m=meshBuilder(), [x,z]=along(303);
+   // Pick out the mouth of the Brae without narrowing the collision surface.
+   for(let s=299;s<334;s+=1.55){
+    pie(m,s,s+1.51,-3.02,-4.13,.083,false,path);
+    if(s>310)pie(m,s,s+1.51,2.77,3.54,.058,false,[140,143,134]);
+   }
+   for(const u of [-2.46,2.46])for(let s=308;s<345;s+=2.9)pie(m,s,s+2.10,u,u+Math.sign(u)*.095,.055,true,paint);
+   for(let i=0;i<5;i++)pie(m,298.0,298.23,.14+i*.45,.45+i*.45,.067,true,letter);
+   wall(m,307,328,-4.15,.42);wall(m,314,342,3.72,.54);
+   sign(m,309,4.14,'MULREANEY’S BRAE'.replace('’',"'"),[54,79,79],3.02,1.52);
+   for(let i=0;i<5;i++)plant(m,322+i*3.1,4.8,i);
+   build('drive68/brae',x,z,m);
+  }
+  for(const [a,b,u,H,fence] of [
+   [341,368,3.61,.91,true],[390,419,-3.42,.78,false],
+   [459,493,3.69,.86,true],[504,528,-3.33,1.02,false],
+   [549,574,3.72,1.05,true],[633,655,-3.63,.69,false],
+   [837,864,-4.3,.57,false],[876,904,-4.06,.53,false]
+  ]){
+   const [x,z]=along((a+b)*.5),m=meshBuilder();
+   wall(m,a,b,u,H,fence);
+   for(let s=a;s<b-1;s+=2.0){
+    const inner=u-Math.sign(u)*.77;
+    const c=at(s,inner,.065),d=at(s+1.96,inner,.065);
+    if(clear(c)&&clear(d))pie(m,s,s+1.96,inner,u,.063,false,kerb);
+   }
+   build('drive68/church'+a,x,z,m);
+  }
+  {
+   const m=meshBuilder(), [x,z]=along(1380);
+   // A public estate entrance treatment, not a reconstruction of any private address.
+   sign(m,1342,4.2,'PARKHEAD',[51,73,71],2.42,1.03);
+   for(const [a,b,u,h] of [[1334,1347,4.1,.55],[1351,1360,4.1,.49],[1365,1374,-4.38,.47],[1390,1401,4.04,.59],[1406,1416,4.04,.47],[1423,1434,-4.14,.55]]){
+    wall(m,a,b,u,h);
+    for(let s=a+.3;s<b-1;s+=2.1)plant(m,s,u+Math.sign(u)*1.02,Math.floor(s));
+   }
+   for(const [a,b,u,v,c] of [
+    [1335,1348,3.01,3.95,[164,159,145]],[1349,1362,3.13,3.97,[153,151,143]],
+    [1364,1377,-3.21,-4.13,[147,148,142]],[1387,1401,3.0,3.92,[159,154,144]],
+    [1402,1415,3.14,3.97,[145,145,139]],[1418,1431,-3.18,-4.0,[152,145,133]]
+   ])for(let s=a;s<b;s+=1.2)pie(m,s,Math.min(b,s+1.16),u,v,.070,false,c);
+   // Low entrance piers, coping stones and separate driveway gaps make each plot read individually.
+   for(const [s,u,h,col] of [
+    [1334,4.1,.67,cream],[1348,4.1,.64,cream],[1351,4.1,.74,[143,135,125]],
+    [1362,4.1,.68,[163,147,123]],[1375,-4.38,.63,cream],[1390,4.04,.76,[108,111,104]],
+    [1402,4.04,.71,[174,163,148]],[1406,4.04,.68,cream],[1416,4.04,.68,cream],[1423,-4.14,.73,[161,152,134]]
+   ]){
+    const q=at(s,u);if(!clear(q))continue;
+    block(m,q[0],q[1]+h/2,q[2],.56,h,.54,col);block(m,q[0],q[1]+h+.04,q[2],.64,.08,.61,coping);
+   }
+   for(let s=1353;s<1450;s+=6.8)plant(m,s,s%3>1.3?-5.5:5.7,Math.floor(s));
+   build('drive68/parkhead',x,z,m);
+  }
+ }
+}
+function drawDrive68(draw){
+{% endcapture %}{% assign sim = sim | replace_first: all_orig_23, all_new_23 %}{% capture all_orig_24 %}}
+const schoolFire68=schoolFireRoute68();
+districtRoutes59.schoolfire=schoolFire68;
+routeLabels56.schoolfire='Killybegs Fire Station';
+{% endcapture %}{% capture all_new_24 %}}
+const schoolFire68=schoolFireRoute68();
+// Start past the hotel on the harbour side and stop on the estate road.
+const taraPark69=homeNav.route.filter(q=>q[3]>=145&&q[3]<=1439).map((q,i,a)=>[q[0],q[1],q[2],q[3]-a[0][3],q[4]]);
+districtRoutes59.tarapark=taraPark69;
+routeLabels56.tarapark='Parkhead';
+$('routeChoice').add(new Option('Tara Hotel to Parkhead','tarapark'));
+districtRoutes59.schoolfire=schoolFire68;
+routeLabels56.schoolfire='Killybegs Fire Station';
+{% endcapture %}{% assign sim = sim | replace_first: all_orig_24, all_new_24 %}{% capture all_orig_25 %}const cells66=[],tours66=[
+ ['schoolfire','School to Fire Station','St Catherine’s → Donegal Road → Shore Road → fire station forecourt'],
+ ['street','Main Street','Shopfronts and the Diamond'],
+ ['new','Shore Road','Follow the coast to New Pier'],
+{% endcapture %}{% capture all_new_25 %}const cells66=[],tours66=[
+ ['schoolfire','School to Fire Station','St Catherine’s → Donegal Road → Shore Road → fire station forecourt'],
+ ['tarapark','Tara Hotel to Parkhead','Tara Hotel → Mulreaney’s Brae → Church Road → Parkhead'],
+ ['street','Main Street','Shopfronts and the Diamond'],
+ ['new','Shore Road','Follow the coast to New Pier'],
+{% endcapture %}{% assign sim = sim | replace_first: all_orig_25, all_new_25 %}{% capture all_orig_26 %} ['town','Town Pier','The harbour approach']
+];
+const towns66={schoolfire:schoolFire68,street:portNav.street,new:portNav.route,hill:districtRoutes59.hill,home:homeNav.route,schools:districtRoutes59.schools,estate:districtRoutes59.estate,town:portNav.town};
+function buildTown66(){
+ const cache=new Map(),fixed=[],hues=[[236,155,48],[17,143,150],[198,62,47],[39,85,134]],iron=[40,58,65],ivory=[244,228,178];
+{% endcapture %}{% capture all_new_26 %} ['town','Town Pier','The harbour approach']
+];
+const towns66={schoolfire:schoolFire68,tarapark:taraPark69,street:portNav.street,new:portNav.route,hill:districtRoutes59.hill,home:homeNav.route,schools:districtRoutes59.schools,estate:districtRoutes59.estate,town:portNav.town};
+function buildTown66(){
+ const cache=new Map(),fixed=[],hues=[[236,155,48],[17,143,150],[198,62,47],[39,85,134]],iron=[40,58,65],ivory=[244,228,178];
+{% endcapture %}{% assign sim = sim | replace_first: all_orig_26, all_new_26 %}{% capture all_orig_27 %} }
+}
+function overlay66(){
+ if(!shore.active||mirrorFrame61)return;
+{% endcapture %}{% capture all_new_27 %} }
+}
+function rodPose68(f){
+ const t=roam61.clock, motion=career66.motion, bite=f.phase==='bite', fight=f.phase==='fight';
+ const cast=clamp((t-f.castAt)/.49,0,1), swing=motion?Math.sin(Math.PI*cast):0;
+ const tug=motion?(fight?.09*Math.sin(t*7):bite?.095*Math.sin(t*14):.025*Math.sin(t*2.7)):0;
+ const angle=.13+swing*.54+(fight?.23:bite?-.14:0)+tug;
+ const grip=[.245,1.173+(fight?.045:0)+tug*.16,-.37+swing*.12];
+ return {grip,angle,flex:fight?2:bite?1:0};
+}
+function rodBlank68(t,mode){return [.26*t,.50*t-(.13+mode*.24)*t*t,-2.36*t+mode*.12*t*t]}
+function paintRod68(draw,f){
+ const {grip,angle,flex}=rodPose68(f),a=shore.yaw, axes=horizontalAxes(a);
+ const y=axes[1].map((p,i)=>p*Math.cos(angle)+axes[2][i]*Math.sin(angle));
+ const z=axes[2].map((p,i)=>p*Math.cos(angle)-axes[1][i]*Math.sin(angle));
+ const p=world61(shore.x,shore.z,a,grip[0],grip[2]),h=plateGround61(shore.x,shore.z)+grip[1];
+ putActor61(draw,'roam/rod','rod61'+flex,p[0],h,p[1],a,[axes[0],y,z]);
+}
+function floatCore68(f){
+ const t=roam61.clock, mode=career66.motion;
+ const s=mode&&f.phase==='fight'?Math.sin(t*5.2)*.40:0;
+ const p=clamp(f.n/f.required,0,1);
+ return [mix(f.water[0],f.near[0],p)+s*f.side[0],mix(f.water[1],f.near[1],p)+s*f.side[1]];
+}
+function paintAngling68(f){
+ const t=roam61.clock, motion=career66.motion, age=t-f.castAt;
+ const bite=f.phase==='bite', fight=f.phase==='fight', toss=motion?clamp(age/.49,0,1):1, flight=toss<1;
+ const {grip,angle,flex}=rodPose68(f), p=rodBlank68(1,flex);
+ const q=world61(shore.x,shore.z,shore.yaw,grip[0]+p[0],grip[2]+p[2]*Math.cos(angle)+p[1]*Math.sin(angle));
+ const y=plateGround61(shore.x,shore.z)+grip[1]+p[1]*Math.cos(angle)-p[2]*Math.sin(angle);
+ const tip=project([q[0],y,q[1]]), base=floatCore68(f);
+ const pulse=motion?Math.sin(t*(bite?14:3.4)):0;
+ const target=[mix(q[0],base[0],toss),mix(q[1],base[1],toss)];
+ const floatY=flight?mix(y,.10,toss)+Math.sin(Math.PI*toss)*1.70:bite?.045+.05*pulse:.10+.04*pulse;
+ const fl=project([target[0],floatY,target[1]]);
+ if(!fl||!tip)return;
+ const [x,b]=fl;
+ if(!flight){
+  const origin=project([base[0],.04,base[1]]);
+  if(origin){
+   const a=bite?t-f.bite:t-(f.reelAt??f.castAt+.49);
+   const elapsed=Math.max(0,a);
+   for(let j=0;j<3;j++){
+    const u=motion?(elapsed-j*.15)/(bite?.62:.87):.18+j*.21;
+    if(u<0||u>1)continue;
+    ctx.strokeStyle='rgba(197,241,234,'+(.63*(1-u))+')';ctx.lineWidth=1.1;
+    ctx.beginPath();ctx.ellipse(origin[0],origin[1]+2,5+u*(bite?32:22),1.6+u*5,0,0,7);ctx.stroke()
+   }
+   if(motion&&a>=0&&a<.45&&(bite||fight||age<1)){
+    ctx.fillStyle='rgba(227,255,248,'+(.85*(1-a/.45))+')';
+    for(let i=0;i<8;i++){const dy=Math.sin(i*3.1+1)*11*a/.45;ctx.beginPath();ctx.arc(origin[0]+Math.cos(i*2.1)*29*a/.45,origin[1]+dy-Math.sin(a/.45*Math.PI)*(5+i%4*3),1.7*(1-a/.55),0,7);ctx.fill()}
+   }
+  }
+ }
+ ctx.beginPath();ctx.moveTo(...tip);ctx.quadraticCurveTo(mix(tip[0],x,.48),mix(tip[1],b,.56)+(fight?2:11),x,b);
+ ctx.strokeStyle='#061d27a0';ctx.lineWidth=2.8;ctx.stroke();ctx.strokeStyle='#d5fff3d4';ctx.lineWidth=1.2;ctx.stroke();
+ ctx.save();ctx.translate(x,b);ctx.rotate(fight?(motion?.25*Math.sin(t*5):.15):0);
+ ctx.shadowColor='#081f2c99';ctx.shadowBlur=3;
+ ctx.fillStyle='#ff6439';ctx.beginPath();ctx.ellipse(0,-4,3.8,6.8,0,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+ ctx.fillStyle='#fff0c7';ctx.fillRect(-3,-2,6,2.4);ctx.fillRect(-.9,-14,1.8,5);ctx.restore()
+}
+const fishArt68=[
+ ['#304e6c','#6eb5a5','#edf1c5','M12 32c9-13 30-19 63-14l26 7 11-13-3 15 3 16-14-10c-27 14-67 16-86-1Z','M31 22l7 8 6-10m1 0 8 9 6-9m0 1 7 8 7-7m0 1 7 6 6-5'],
+ ['#4c5440','#a4a266','#f2d89e','M9 35c10-15 33-22 60-20l27 10 16-12-3 17 2 17-16-12C65 50 31 51 9 35Z','M29 36q35 8 61-6'],
+ ['#657e8d','#b2ccd0','#f0ead4','M8 32q17-15 57-12l29 7 18-9-5 12 4 12-17-7c-29 12-61 10-86-3Z','M26 27q35-2 68 3'],
+ ['#524451','#d28b68','#eace83','M9 33c11-20 33-24 57-18l31 10 14-10-1 27-16-8C65 57 29 54 9 33Z','M31 24l5 13m8-15 4 18m10-16 4 15m10-13 4 12m9-10 3 7'],
+ ['#435572','#9ac2ce','#ebe7d1','M7 34c12-18 40-23 67-16l22 10 17-12-4 14 4 15-17-11C63 51 26 49 7 34Z','M31 23h2m5 7h2m7-8h2m5 8h2m7-6h2m6 8h2m8-7h2'],
+ ['#515f70','#94a6ad','#e5dcaf','M8 34c14-19 37-25 64-14l24 7 16-13-4 16 4 15-16-11C67 54 34 52 8 34Z','M26 28q40-4 64 4m-59 5q35 4 59-4']
+];
+function renderFish68(i){
+ const [back,flank,bone,body,mark]=fishArt68[i];
+ const n=$('catchArt68');n.style.setProperty('--fish-back',back);n.style.setProperty('--fish-flank',flank);n.style.setProperty('--fish-bone',bone);
+ $('fishBody68').setAttribute('d',body);$('fishMark68').setAttribute('d',mark);
+}
+function overlay66(){
+ if(!shore.active||mirrorFrame61)return;
+{% endcapture %}{% assign sim = sim | replace_first: all_orig_27, all_new_27 %}{% capture all_orig_28 %}  ctx.stroke()
+ }
+ if(roam61.fish){
+  const [X,Z]=world61(shore.x,shore.z,shore.yaw,.58,-2.79);
+  const from=project([X,plateGround61(shore.x,shore.z)+(roam61.fish.phase==='wait'?1.82:1.64),Z]);
+  const l=roam61.fish.phase==='wait'?13:11;
+  const bob=project([shore.x+l*Math.sin(shore.yaw),.13+.14*Math.sin(sim.t*3),shore.z-l*Math.cos(shore.yaw)]);
+  if(from&&bob&&bob.every(Number.isFinite)){
+   ctx.lineWidth=1.3;ctx.strokeStyle='#f0f9f4ab';ctx.beginPath();ctx.moveTo(...from);ctx.quadraticCurveTo((from[0]+bob[0])*.5,from[1],...bob);ctx.stroke();
+   ctx.fillStyle='#ff622c';ctx.strokeStyle='#fff';ctx.beginPath();ctx.arc(...bob,4,0,7);ctx.fill();ctx.stroke();
+   ctx.beginPath();ctx.ellipse(bob[0],bob[1]+4,8+9*(sim.t%1),2+3*(sim.t%1),0,0,7);ctx.stroke()
+  }
+ }
+ if(roam61.guide&&(tour66||cones66)&&goal66){
+  const [x,z]=goal66,y=landHeight(x,z),d=near61(x,z);
+{% endcapture %}{% capture all_new_28 %}  ctx.stroke()
+ }
+ if(roam61.fish)paintAngling68(roam61.fish);
+ if(roam61.guide&&(tour66||cones66)&&goal66){
+  const [x,z]=goal66,y=landHeight(x,z),d=near61(x,z);
+{% endcapture %}{% assign sim = sim | replace_first: all_orig_28, all_new_28 %}{% capture all_orig_29 %}  gates.splice(0,gates.length,...[...Array.from({length:Math.floor(cutoff/95)},(_,i)=>(i+1)*95),approach-16,approach+14,end-32,end].sort((a,b)=>a-b).filter((d,i,a)=>i===0||d-a[i-1]>8).map(d=>routePoint(d)));
+ }
+ tour66={id,title:tours66.find(r=>r[0]===id)[1],i:0,radius:12,gates,elapsed:0};
+ route66=line;goal66=gates[0];roam61.activity='drive';resume66();guide66();msg61(id==='schoolfire'?'St Catherine’s · Follow the route and stop at the fire station':'Follow the gold markers · V for cab view',5)
+}
+function launch66(key,route=false){
+{% endcapture %}{% capture all_new_29 %}  gates.splice(0,gates.length,...[...Array.from({length:Math.floor(cutoff/95)},(_,i)=>(i+1)*95),approach-16,approach+14,end-32,end].sort((a,b)=>a-b).filter((d,i,a)=>i===0||d-a[i-1]>8).map(d=>routePoint(d)));
+ }
+ if(id==='tarapark'){
+  const turn=line.find(p=>p[4]==="Mulreany's Brae")[3];
+  const distances=[70,turn-14,turn+23,...Array.from({length:Math.floor((end-turn-65)/100)},(_,i)=>turn+55+i*100),end-25,end];
+  gates.splice(0,gates.length,...distances.map(d=>routePoint(d)));
+ }
+ tour66={id,title:tours66.find(r=>r[0]===id)[1],i:0,radius:12,gates,elapsed:0};
+ route66=line;goal66=gates[0];roam61.activity='drive';resume66();guide66();msg61(id==='schoolfire'?'St Catherine’s · Follow the route and stop at the fire station':id==='tarapark'?'Tara Hotel · Turn up the Brae and stop at Parkhead':'Follow the gold markers · V for cab view',5)
+}
+function launch66(key,route=false){
+{% endcapture %}{% assign sim = sim | replace_first: all_orig_29, all_new_29 %}{% capture all_orig_30 %}  }
+ }else if(k==='roads'){
+  body=head66('Town & roads','Take a drive, beat your time or walk through town.')+row66('drive','map','Scenic drives','Eight mapped routes and checkpoint challenges',true)+row66('ghost','time','Parkhead time trial','Race your best run from Town Pier')+row66('yard','flag','Cone course','Thread five gates on New Pier')+row66('townWalk','car','Walk Main Street','Explore the shops around the Diamond')+row66('walk','sea','Visit Town Pier','Find the boats on foot');
+  if(shore.driving)body+=row66('rescue','back','Recover vehicle','Return to a nearby clear road')
+ }else if(k==='drive'){
+{% endcapture %}{% capture all_new_30 %}  }
+ }else if(k==='roads'){
+  body=head66('Town & roads','Take a drive, beat your time or walk through town.')+row66('drive','map','Scenic drives','Nine mapped routes and checkpoint challenges',true)+row66('ghost','time','Parkhead time trial','Race your best run from Town Pier')+row66('yard','flag','Cone course','Thread five gates on New Pier')+row66('townWalk','car','Walk Main Street','Explore the shops around the Diamond')+row66('walk','sea','Visit Town Pier','Find the boats on foot');
+  if(shore.driving)body+=row66('rescue','back','Recover vehicle','Return to a nearby clear road')
+ }else if(k==='drive'){
+{% endcapture %}{% assign sim = sim | replace_first: all_orig_30, all_new_30 %}{{- sim -}}
