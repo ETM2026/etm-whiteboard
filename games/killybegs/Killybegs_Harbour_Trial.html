@@ -1111,4 +1111,118 @@ function launch66(key,route=false){
   if(shore.driving)body+=row66('rescue','back','Recover vehicle','Return to a nearby clear road')
  }else if(k==='drive'){
   const line=towns66[drive66],best=c.toursDone[drive66];
-{% endcapture %}{% assign sim = sim | replace_first: route_original, route_corrected %}{{- sim -}}
+{% endcapture %}{% assign sim = sim | replace_first: route_original, route_corrected %}{% capture steam_orig_0 %} pen.beginPath();pen.arc(...ground,GROUND_RADIUS*s,0,Math.PI*2);pen.fillStyle='#76bfa530';pen.fill();pen.strokeStyle='#7ab49b';pen.lineWidth=1;pen.stroke();
+ if(full){text2(assignedMark().name,ground[0],ground[1]-7,10,'#c0dfc7');const quay=pt(...BERTH);text2('LANDING PIER',quay[0],quay[1]-9,10,'#ebd2a4');}
+ let target=pt(...missionTarget());pen.setLineDash([3,4]);line2([cx,cy],target,'#e3b971',1);pen.setLineDash([]);pen.beginPath();pen.arc(...target,4,0,Math.PI*2);pen.strokeStyle='#efc77e';pen.stroke();
+{% endcapture %}{% capture steam_next_0 %} pen.beginPath();pen.arc(...ground,GROUND_RADIUS*s,0,Math.PI*2);pen.fillStyle='#76bfa530';pen.fill();pen.strokeStyle='#7ab49b';pen.lineWidth=1;pen.stroke();
+ if(full){text2(assignedMark().name,ground[0],ground[1]-7,10,'#c0dfc7');const quay=pt(...BERTH);text2(isPaula()?'LANDING PIER':'TOWN PIER',quay[0],quay[1]-9,10,'#ebd2a4');}
+ let target=pt(...missionTarget());pen.setLineDash([3,4]);line2([cx,cy],target,'#e3b971',1);pen.setLineDash([]);pen.beginPath();pen.arc(...target,4,0,Math.PI*2);pen.strokeStyle='#efc77e';pen.stroke();
+{% endcapture %}{% assign sim = sim | replace_first: steam_orig_0, steam_next_0 %}{% capture steam_orig_1 %} sim.dolphinAt=sim.t;sim.heave=.105-sinkage(sim.load);sim.roll=sim.pitch=sim.rollRate=sim.pitchRate=sim.heaveRate=0;
+ travel=null;$('voyage').hidden=true;clearElectronics();hasContact=false;pending=0;if(outward){sim.sonarApproach=true;crewCall(bearingCall());}else toast(isPaula()?'Your helm · tanker berth ahead':'Your helm · Town Pier berth ahead');
+}
+function assistDock(){
+ if(!sim.family||sim.phase!==0||sim.leg!=='inbound'||range()>125||sim.paused)return;
+ // Deck crew finish the approach; the standard berth and hose checks then take over.
+{% endcapture %}{% capture steam_next_1 %} sim.dolphinAt=sim.t;sim.heave=.105-sinkage(sim.load);sim.roll=sim.pitch=sim.rollRate=sim.pitchRate=sim.heaveRate=0;
+ travel=null;$('voyage').hidden=true;clearElectronics();hasContact=false;pending=0;if(outward){sim.sonarApproach=true;crewCall(bearingCall());}else toast(isPaula()?'Your helm · tanker berth ahead':'Your helm · Town Pier berth ahead');saveVoyage();
+}
+function assistDock(){
+ if(!sim.family||sim.phase!==0||sim.leg!=='inbound'||range()>125||sim.paused||travel)return;
+ // Deck crew finish the approach; the standard berth and hose checks then take over.
+{% endcapture %}{% assign sim = sim | replace_first: steam_orig_1, steam_next_1 %}{% capture steam_orig_2 %} $('fishAgain').onclick=()=>{if(sim.load>=HOLD_CAPACITY-.001)return;sim.afterHaul=false;sim.leg='outbound';sim.sonarApproach=false;toast(isPaula()?'Find the next shoal':'Steam clear or call Little Molly for another shoot');};
+ $('homeChoice').onclick=()=>{sim.afterHaul=false;sim.leg='inbound';toast(isPaula()?'Tanker berth marked · steer home or skip steam':'Town Pier marked · steer home or skip steam');};
+ const hold=(id,on,off)=>{const b=$(id);b.onpointerdown=e=>{foot.destination=null;e.preventDefault();b.setPointerCapture(e.pointerId);on();};b.onpointerup=b.onpointercancel=b.onlostpointercapture=off;};
+{% endcapture %}{% capture steam_next_2 %} $('fishAgain').onclick=()=>{if(sim.load>=HOLD_CAPACITY-.001)return;sim.afterHaul=false;sim.leg='outbound';sim.sonarApproach=false;toast(isPaula()?'Find the next shoal':'Steam clear or call Little Molly for another shoot');};
+ $('homeChoice').onclick=()=>{sim.afterHaul=false;sim.leg='inbound';saveVoyage();toast(isPaula()?'Steer home to the tanker berth':'Steer home to Town Pier');};
+ const hold=(id,on,off)=>{const b=$(id);b.onpointerdown=e=>{foot.destination=null;e.preventDefault();b.setPointerCapture(e.pointerId);on();};b.onpointerup=b.onpointercancel=b.onlostpointercapture=off;};
+{% endcapture %}{% assign sim = sim | replace_first: steam_orig_2, steam_next_2 %}{% capture steam_orig_3 %} door:['☸️','Use the joystick to walk to the wheelhouse',()=>{}],helm:['☸️','Take the wheel',walkAction],
+ cast:['⚓','Cast off',operate],skip:['⏩','Take a short passage',beginPassage],arrive:['☸️','Take the wheel',endPassage],
+ sail:['🕸️','Use the chart or sonar to find the shoal',()=>{}],armed:['🕸️','Net ready. Push the stick forward to shoot',()=>{}],findAgain:['🐟','Use the sonar to find the shoal again. Your fish are still in the net.',()=>{}],towAhead:['🐟','Push the stick forward to tow',()=>{}],molly:['📻','Call Little Molly',()=>$('partner').onclick()],
+ slow:['🐢','Slow down for the net',()=>{sim.order=1}],shoot:['🕸️','Shoot the net',armEasyNet],haul:['🧺','Your basket is full. Haul the fish',operate],
+ pump:['💧','Pump the fish aboard',()=>{if(sim.tanks?.[sim.tank||0]>=300){sim.tank=sim.tanks.findIndex(v=>v<300);$('tankSelect').value=String(sim.tank)}nextTransfer()}],
+ home:['🏠','Head for home',()=>$('homeChoice').onclick()],dock:['⚓','Help me berth',assistDock],approach:['⚓','Steer back to the berth',()=>{}],land:['🐟','Land the fish',operate],
+ wait:['⌛','Watch the crew',()=>{}]
+{% endcapture %}{% capture steam_next_3 %} door:['☸️','Use the joystick to walk to the wheelhouse',()=>{}],helm:['☸️','Take the wheel',walkAction],
+ cast:['⚓','Cast off',operate],arrive:['☸️','Take the wheel',endPassage],
+ sail:['🧭','Steam out · toggle the chart',()=>action('KeyM')],armed:['🕸️','Net ready. Push the stick forward to shoot',()=>{}],findAgain:['🐟','Use the sonar to find the shoal again. Your fish are still in the net.',()=>{}],towAhead:['🐟','Push the stick forward to tow',()=>{}],molly:['📻','Call Little Molly',()=>$('partner').onclick()],
+ slow:['🐢','Slow down for the net',()=>{sim.order=1}],shoot:['🕸️','Shoot the net',armEasyNet],haul:['🧺','Your basket is full. Haul the fish',operate],
+ pump:['💧','Pump the fish aboard',()=>{if(sim.tanks?.[sim.tank||0]>=300){sim.tank=sim.tanks.findIndex(v=>v<300);$('tankSelect').value=String(sim.tank)}nextTransfer()}],
+ home:['🏠','Head for home',()=>$('homeChoice').onclick()],dock:['⚓','Help me berth',assistDock],approach:['🧭','Steam home · toggle the chart',()=>action('KeyM')],land:['🐟','Land the fish',operate],
+ wait:['⌛','Watch the crew',()=>{}]
+{% endcapture %}{% assign sim = sim | replace_first: steam_orig_3, steam_next_3 %}{% capture steam_orig_4 %} if(sim.phase===5||sim.phase===3)return 'cast';
+ if(sim.quick65&&littleMode&&passageAvailable()&&(sim.leg==='inbound'&&!sim.afterHaul||sim.leg==='outbound'&&!sim.sonarApproach))return 'skip';
+ if(sim.phase===1)return 'land';if(sim.phase===2)return 'wait';
+{% endcapture %}{% capture steam_next_4 %} if(sim.phase===5||sim.phase===3)return 'cast';
+ if(sim.phase===1)return 'land';if(sim.phase===2)return 'wait';
+{% endcapture %}{% assign sim = sim | replace_first: steam_orig_4, steam_next_4 %}{% capture steam_orig_5 %}}
+const shortCue={choose:'Choose boat',board:'Board',walk:'Walk',door:'Wheelhouse',helm:'Take helm',cast:'Cast off',skip:'Skip steam',arrive:'Take helm',sail:'Steer to fish',armed:'Net ready',findAgain:'Follow fish',towAhead:'Tow ↑',molly:'Call Molly',slow:'Slow down',shoot:'Shoot net',haul:'Haul net ✓',pump:'Pump fish',home:'Go home',dock:'Tie up',approach:'Steer home',land:'Unload',wait:'Crew working'};
+function littleHud(){
+{% endcapture %}{% capture steam_next_5 %}}
+const shortCue={choose:'Choose boat',board:'Board',walk:'Walk',door:'Wheelhouse',helm:'Take helm',cast:'Cast off',arrive:'Take helm',sail:'Steam out',armed:'Net ready',findAgain:'Follow fish',towAhead:'Tow ↑',molly:'Call Molly',slow:'Slow down',shoot:'Shoot net',haul:'Haul net ✓',pump:'Pump fish',home:'Go home',dock:'Tie up',approach:'Steam home',land:'Unload',wait:'Crew working'};
+function littleHud(){
+{% endcapture %}{% assign sim = sim | replace_first: steam_orig_5, steam_next_5 %}{% capture steam_orig_6 %} const skip=$('littleSkip'),hauling=atHelm&&canSkipHaul();
+ skip.hidden=!hauling&&(!!sim.quick65||!atHelm||!passageAvailable()||(sim.leg==='outbound'&&sim.sonarApproach));
+ const skipLabel=hauling?'Skip haul':'Skip the long steam';
+ if(skip.getAttribute('aria-label')!==skipLabel){skip.setAttribute('aria-label',skipLabel);skip.innerHTML='⏩<small>'+(hauling?'Skip haul':'Skip')+'</small>';}
+ $('easySpeed').hidden=!atHelm;
+{% endcapture %}{% capture steam_next_6 %} const skip=$('littleSkip'),hauling=atHelm&&canSkipHaul();
+ skip.hidden=!hauling&&(!atHelm||sim.afterHaul||!passageAvailable()||(sim.leg==='outbound'&&sim.sonarApproach));
+ const skipLabel=hauling?'Skip haul':sim.leg==='inbound'?'Skip steam home':'Skip steam out';
+ if(skip.getAttribute('aria-label')!==skipLabel){skip.setAttribute('aria-label',skipLabel);skip.innerHTML='⏩<small>'+(hauling?'Skip haul':sim.leg==='inbound'?'Skip home':'Skip out')+'</small>';}
+ $('easySpeed').hidden=!atHelm;
+{% endcapture %}{% assign sim = sim | replace_first: steam_orig_6, steam_next_6 %}{% capture steam_orig_7 %} 
+ if(previousCue!==cue){if(previousCue&&cue!=='wait')littleSay(label);$('littleAct').innerHTML='<span>'+icon+'</span><small>'+shortCue[cue]+'</small><span id="littleProgress" hidden><i id="littleBar"></i></span>';$('littleAct').dataset.stage=cue;$('littleAct').setAttribute('aria-label',label);$('littleAct').disabled=['wait','approach','door'].includes(cue);previousCue=cue;}
+ const fill=sim.leg==='shoot'?sim.gearTime/shootingTime:sim.phase===2?1-sim.load/Math.max(.01,sim.landingStart):sim.leg==='haul'?(sim.haulTime<recoveryTime?.5*sim.haulTime/recoveryTime:1-.5*sim.net/Math.max(.01,sim.bagStart)):null;
+{% endcapture %}{% capture steam_next_7 %} 
+ if(previousCue!==cue){if(previousCue&&cue!=='wait')littleSay(label);$('littleAct').innerHTML='<span>'+icon+'</span><small>'+shortCue[cue]+'</small><span id="littleProgress" hidden><i id="littleBar"></i></span>';$('littleAct').dataset.stage=cue;$('littleAct').setAttribute('aria-label',label);$('littleAct').disabled=['wait','door'].includes(cue);previousCue=cue;}
+ const fill=sim.leg==='shoot'?sim.gearTime/shootingTime:sim.phase===2?1-sim.load/Math.max(.01,sim.landingStart):sim.leg==='haul'?(sim.haulTime<recoveryTime?.5*sim.haulTime/recoveryTime:1-.5*sim.net/Math.max(.01,sim.bagStart)):null;
+{% endcapture %}{% assign sim = sim | replace_first: steam_orig_7, steam_next_7 %}{% capture steam_orig_8 %} const hint=$('shoalCue');
+ hint.hidden=!['sail','findAgain','armed','shoot','towAhead'].includes(cue);
+ if(!hint.hidden){
+  const metres=Math.round(Math.hypot(sim.x-easyShoal().at[0],sim.z-easyShoal().at[1])/5)*5;
+  const message=cue==='sail'||cue==='findAgain'?'🐟 Shoal · '+metres+' m':
+   cue==='armed'?(sim.v>2.65?'🐢 Ease back · the net will shoot at towing speed':'☝ Push gently ahead to shoot'):
+{% endcapture %}{% capture steam_next_8 %} const hint=$('shoalCue');
+ hint.hidden=!['sail','findAgain','armed','shoot','towAhead','approach'].includes(cue);
+ if(!hint.hidden){
+  const metres=Math.round(Math.hypot(sim.x-easyShoal().at[0],sim.z-easyShoal().at[1])/5)*5;
+  const message=cue==='approach'?homeSteamHint68():cue==='sail'?'Push ahead to steam out · shoal '+dist66(metres):cue==='findAgain'?'🐟 Shoal · '+metres+' m':
+   cue==='armed'?(sim.v>2.65?'🐢 Ease back · the net will shoot at towing speed':'☝ Push gently ahead to shoot'):
+{% endcapture %}{% assign sim = sim | replace_first: steam_orig_8, steam_next_8 %}{% capture steam_orig_9 %}}
+function passageTime65(){return sim.quick65&&littleMode?2.4:6;}
+{% endcapture %}{% capture steam_next_9 %}}
+function homeSteamHint68(){return 'Push ahead to steam home · '+(isPaula()?'tanker berth':'Town Pier')+' '+dist66(range());}
+function passageTime65(){return sim.quick65&&littleMode?2.4:6;}
+{% endcapture %}{% assign sim = sim | replace_first: steam_orig_9, steam_next_9 %}{% capture steam_orig_10 %}  case 'cast':return sim.phase===5?'Cast off to leave the pier.':'Catch landed. See the trip log or step ashore.';
+  case 'skip':return sim.leg==='inbound'?'Take the short passage back to Killybegs.':'Take the short passage to the shoal.';
+  case 'sail':case 'findAgain':return find;
+  case 'shoot':return 'Shoal in range · tap Shoot net, then go gently ahead.';
+{% endcapture %}{% capture steam_next_10 %}  case 'cast':return sim.phase===5?'Cast off to leave the pier.':'Catch landed. See the trip log or step ashore.';
+  case 'sail':return 'Push ahead to steam out · shoal '+dist66(Math.hypot(at[0]-sim.x,at[1]-sim.z));
+  case 'findAgain':return find;
+  case 'shoot':return 'Shoal in range · tap Shoot net, then go gently ahead.';
+{% endcapture %}{% assign sim = sim | replace_first: steam_orig_10, steam_next_10 %}{% capture steam_orig_11 %}  case 'home':return fmtCatch(sim.load)+' '+species()+' aboard · go home to land it.';
+  case 'approach':return 'Steer toward the home berth; the crew can help when near.';
+  case 'dock':return 'Tap Tie up for the crew to help finish the approach.';
+{% endcapture %}{% capture steam_next_11 %}  case 'home':return fmtCatch(sim.load)+' '+species()+' aboard · go home to land it.';
+  case 'approach':return homeSteamHint68();
+  case 'dock':return 'Tap Tie up for the crew to help finish the approach.';
+{% endcapture %}{% assign sim = sim | replace_first: steam_orig_11, steam_next_11 %}{% capture steam_orig_12 %} if(sim.paused)action.disabled=true;
+ else action.disabled=['wait','approach','door'].includes(cue);
+ $('quickPause65').textContent=sim.paused?'Resume':'Pause';
+{% endcapture %}{% capture steam_next_12 %} if(sim.paused)action.disabled=true;
+ else action.disabled=['wait','door'].includes(cue);
+ $('quickPause65').textContent=sim.paused?'Resume':'Pause';
+{% endcapture %}{% assign sim = sim | replace_first: steam_orig_12, steam_next_12 %}{% capture steam_orig_13 %} const help=document.createElement('section');help.id='tripHelp65';help.hidden=true;
+ help.innerHTML='<strong>First fishing trip</strong><p>Cast off, take the short passage, then use the sounder. Fish show as bright echoes. Set the net and hold gently ahead to tow. Haul when ready, then return, tie up and unload.</p><p>On Rachel D, Little Molly helps set the net and the crew use starboard lifts. On Paula, press Pump fish when the bag is alongside.</p><button id="quickClose65" type="button">Close help</button><button id="quickPier65" type="button">Save trip and return to pier</button>';
+ $('littlePanel').append(help);
+{% endcapture %}{% capture steam_next_13 %} const help=document.createElement('section');help.id='tripHelp65';help.hidden=true;
+ help.innerHTML='<strong>First fishing trip</strong><p>Cast off and steer out to the fishing ground. Use the chart or sounder. Fish show as bright echoes. Set the net and hold gently ahead to tow. Haul when ready, then steer home, tie up and unload. Skipping either sea passage is optional.</p><p>On Rachel D, Little Molly helps set the net and the crew use starboard lifts. On Paula, press Pump fish when the bag is alongside.</p><button id="quickClose65" type="button">Close help</button><button id="quickPier65" type="button">Save trip and return to pier</button>';
+ $('littlePanel').append(help);
+{% endcapture %}{% assign sim = sim | replace_first: steam_orig_13, steam_next_13 %}{% capture steam_orig_14 %} }else if(k==='help'){
+  body=head66('Controls & credits')+'<article class="read66"><h3>On foot and on the road</h3><p>Use WASD, arrows or the stick. Drag to look. Press F or the highlighted button to interact. V changes view. Space brakes, Shift slides the pickup or makes you jog. R recovers a vehicle. Esc opens the menu. Use Map to toggle the route.</p><h3>At sea</h3><p>Choose a guided trip and follow the action button or press F. Cast off, skip the passage, shoot the net and hold forward to tow. Haul when full. On Paula, start the pump. Head home, take the passage, tie up and unload. Use C for camera, I for instruments and P to pause. Visit the menu to change helm controls or save and leave.</p><h3>Pier fishing</h3><p>Tap Cast and wait. Strike on the bite, then press Reel each time the line crosses the blue zone. Aim for the centre to earn perfect catches. F works for every step.</p><h3>Working the quay</h3><p>Align forklift tips with the boxes. F lifts a pallet. Reverse to the lorry and present the forks over the bed. Press F to raise and again to release. Land fish by boat to unlock tanker runs. Follow the cyan route, stop by the receiving bay and unload. Precise mode uses the rear outlet.</p><h3>About this edition</h3><p>Killybegs Fishing Simulator · Rev 66 RC3. Local play. Simulated depths and roads. For entertainment only.</p><p>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener noreferrer">Open Database License</a>. Contains Irish Public Sector Data from Geological Survey Ireland and the Office of Public Works under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Mapzen terrain, including European Union Copernicus EU-DEM and global elevation data from USGS and NOAA. <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener noreferrer">Terrain credits</a>. Data adapted for the simulation.</p></article>'
+ }
+{% endcapture %}{% capture steam_next_14 %} }else if(k==='help'){
+  body=head66('Controls & credits')+'<article class="read66"><h3>On foot and on the road</h3><p>Use WASD, arrows or the stick. Drag to look. Press F or the highlighted button to interact. V changes view. Space brakes, Shift slides the pickup or makes you jog. R recovers a vehicle. Esc opens the menu. Use Map to toggle the route.</p><h3>At sea</h3><p>Choose a guided trip and follow the action button or press F. Cast off and steam out to the fishing ground. Shoot the net and go gently ahead to tow. Haul when full. On Paula, start the pump. Steam home, tie up and unload. Skip out and Skip home are optional shortcuts. Use C for camera, I for instruments and P to pause. Visit the menu to change helm controls or save and leave.</p><h3>Pier fishing</h3><p>Tap Cast and wait. Strike on the bite, then press Reel each time the line crosses the blue zone. Aim for the centre to earn perfect catches. F works for every step.</p><h3>Working the quay</h3><p>Align forklift tips with the boxes. F lifts a pallet. Reverse to the lorry and present the forks over the bed. Press F to raise and again to release. Land fish by boat to unlock tanker runs. Follow the cyan route, stop by the receiving bay and unload. Precise mode uses the rear outlet.</p><h3>About this edition</h3><p>Killybegs Fishing Simulator · Rev 66 RC3. Local play. Simulated depths and roads. For entertainment only.</p><p>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener noreferrer">Open Database License</a>. Contains Irish Public Sector Data from Geological Survey Ireland and the Office of Public Works under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Mapzen terrain, including European Union Copernicus EU-DEM and global elevation data from USGS and NOAA. <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener noreferrer">Terrain credits</a>. Data adapted for the simulation.</p></article>'
+ }
+{% endcapture %}{% assign sim = sim | replace_first: steam_orig_14, steam_next_14 %}{{- sim -}}
