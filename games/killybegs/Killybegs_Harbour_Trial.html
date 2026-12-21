@@ -2811,4 +2811,130 @@ function boot66(){document.body.classList.toggle('detailed67',!!gl);
  buildTown66();buildDrive68();buildPort70();buildInland70();buildCentre70();window.westStats70=buildNetwork70();buildCarpet70();
  document.body.append(panel66);
  const legacy=document.createElement('div');legacy.hidden=true;legacy.id='legacy66';
-{% endcapture %}{% assign sim = sim | replace_first: street_orig_6, street_new_6 %}{{- sim -}}
+{% endcapture %}{% assign sim = sim | replace_first: street_orig_6, street_new_6 %}{% capture recover72_before_0 %}<button id="littleCamera" aria-label="Change camera" >📷<small>View</small></button>__ETM_LITERAL_END_72__{% endcapture %}{% capture recover72_after_0 %}<button id="littleCamera" aria-label="Change camera">📷<small>View</small></button><section id="rachelViews71" hidden aria-label="Rachel D camera views">
+ <header><strong>Rachel D · View</strong><button id="closeRachelViews71" type="button" aria-label="Close camera views">×</button></header>
+ <div class="grid71">
+  <button type="button" data-rachel-view="stern">Chase close</button><button type="button" data-rachel-view="chaseFar">Chase far</button>
+  <button type="button" data-rachel-view="bridge">Wheelhouse</button><button type="button" data-rachel-view="quarter71">Rear quarter</button>
+  <button type="button" data-rachel-view="exterior">Outside</button><button type="button" data-rachel-view="crew">Deck crew</button>
+  <button type="button" data-rachel-view="aft">Look aft</button><button type="button" data-rachel-view="waterline">Waterline</button>
+ </div>
+</section>__ETM_LITERAL_END_72__{% endcapture %}{% assign recover72_before_0 = recover72_before_0 | remove: "__ETM_LITERAL_END_72__" %}{% assign recover72_after_0 = recover72_after_0 | remove: "__ETM_LITERAL_END_72__" %}{% assign sim = sim | replace_first: recover72_before_0, recover72_after_0 %}{% capture recover72_before_1 %}#views66{width:112px}__ETM_LITERAL_END_72__{% endcapture %}{% capture recover72_after_1 %}#rachelViews71[hidden]{display:none!important}
+#rachelViews71{position:absolute;pointer-events:auto;z-index:18;right:max(12px,env(safe-area-inset-right));bottom:196px;width:min(295px,calc(100vw - 24px));max-height:calc(100dvh - 105px);overflow:auto;box-sizing:border-box;border:1px solid #8cc4c6;border-radius:15px;background:#102e3bf5;box-shadow:0 12px 35px #06141c9c;padding:9px;color:#effaf9;touch-action:pan-y}
+#rachelViews71 header{display:flex;align-items:center;justify-content:space-between;padding:0 3px 4px 7px;font:700 14px system-ui}
+#rachelViews71 .grid71{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#littlePanel #rachelViews71 button{position:static;width:auto!important;height:44px;min-height:44px;padding:4px 5px;border:1px solid #7db2bd71;border-radius:8px;font:700 13px/1.12 system-ui;touch-action:manipulation}
+#littlePanel #rachelViews71 button[aria-pressed=true]{background:#dfefb9;color:#102e3b;border-color:#f7d177}
+#littlePanel #rachelViews71 #closeRachelViews71{width:44px!important;font-size:23px}
+@media(max-height:520px){#rachelViews71{bottom:86px;right:84px;max-height:calc(100dvh - 108px);width:min(280px,calc(100vw - 124px))}}
+#views66{width:112px}__ETM_LITERAL_END_72__{% endcapture %}{% assign recover72_before_1 = recover72_before_1 | remove: "__ETM_LITERAL_END_72__" %}{% assign recover72_after_1 = recover72_after_1 | remove: "__ETM_LITERAL_END_72__" %}{% assign sim = sim | replace_first: recover72_before_1, recover72_after_1 %}{% capture recover72_before_2 %}<option value="stern">Stern</option><option value="cabin">Cabin</option>__ETM_LITERAL_END_72__{% endcapture %}{% capture recover72_after_2 %}<option value="stern">Stern / chase close</option><option value="chaseFar" data-rachel-only>Chase far</option><option value="quarter71" data-rachel-only>Rear quarter</option><option value="cabin">Cabin</option>__ETM_LITERAL_END_72__{% endcapture %}{% assign recover72_before_2 = recover72_before_2 | remove: "__ETM_LITERAL_END_72__" %}{% assign recover72_after_2 = recover72_after_2 | remove: "__ETM_LITERAL_END_72__" %}{% assign sim = sim | replace_first: recover72_before_2, recover72_after_2 %}{% capture recover72_before_3 %} if(foot.mode!=='helm'){camData=walkCamera();return;}if(view==='crew'__ETM_LITERAL_END_72__{% endcapture %}{% capture recover72_after_3 %} if(foot.mode!=='helm'){camData=walkCamera();return;}if(view==='chaseFar'||view==='quarter71'){camData=rachelChase71(view);return;}if(view==='crew'__ETM_LITERAL_END_72__{% endcapture %}{% assign recover72_before_3 = recover72_before_3 | remove: "__ETM_LITERAL_END_72__" %}{% assign recover72_after_3 = recover72_after_3 | remove: "__ETM_LITERAL_END_72__" %}{% assign sim = sim | replace_first: recover72_before_3, recover72_after_3 %}{% capture recover72_before_4 %}function uniforms(p){__ETM_LITERAL_END_72__{% endcapture %}{% capture recover72_after_4 %}function rachelChase71(view){
+ const {x,z,yaw}=sim,L=vessel.length,A=horizontalAxes(yaw),far=view==='chaseFar';
+ const back=L*(far?5.0:2.73),side=L*(far?0:1.75),height=L*(far?1.52:1.06)+3;
+ const target=[x-A[2][0]*L*.36,sim.heave*.40+L*.23,z-A[2][2]*L*.36];
+ const ex=x+A[2][0]*back+A[0][0]*side,ez=z+A[2][2]*back+A[0][2]*side;
+ // Lift the view if the pier or terrain would hide the boat near a bend.
+ let ey=Math.max(height,waveHeight(ex,ez,sim.t)+2);
+ for(const t of [.38,.60,.82,1]){
+  const X=mix(target[0],ex,t),Z=mix(target[2],ez,t),cell=quayCell62(X,Z);
+  if(coasts.some(q=>X>=q.x0&&X<=q.x1&&Z>=q.z0&&Z<=q.z1&&pointIn(X,Z,q.poly))||cell&&insideSet62(X,Z,cell.d)||inSlipPark60(X,Z)){
+   const h=landHeight(X,Z);
+   if(Number.isFinite(h))ey=Math.max(ey,target[1]+(h+1.35-target[1])/t)
+  }
+ }
+ const eye=[ex,ey,ez],fw=unit(target.map((v,i)=>v-eye[i])),rt=unit(cross(fw,[0,1,0])),up=cross(rt,fw);
+ const l=far?.55:.49;return {eye,fw,rt,up,lens:[l*innerWidth/innerHeight,l]};
+}
+function uniforms(p){__ETM_LITERAL_END_72__{% endcapture %}{% assign recover72_before_4 = recover72_before_4 | remove: "__ETM_LITERAL_END_72__" %}{% assign recover72_after_4 = recover72_after_4 | remove: "__ETM_LITERAL_END_72__" %}{% assign sim = sim | replace_first: recover72_before_4, recover72_after_4 %}{% capture recover72_before_5 %} if(panel.hidden){if(littleStick.pointer!==null)littleRelease();return}__ETM_LITERAL_END_72__{% endcapture %}{% capture recover72_after_5 %} if(panel.hidden){closeRachelViews71();if(littleStick.pointer!==null)littleRelease();return}__ETM_LITERAL_END_72__{% endcapture %}{% assign recover72_before_5 = recover72_before_5 | remove: "__ETM_LITERAL_END_72__" %}{% assign recover72_after_5 = recover72_after_5 | remove: "__ETM_LITERAL_END_72__" %}{% assign sim = sim | replace_first: recover72_before_5, recover72_after_5 %}{% capture recover72_before_6 %} $('littlePick').hidden=foot.mode!=='quay';$('littleCamera').hidden=foot.mode!=='helm';$('littleCamera').setAttribute('aria-label',__ETM_LITERAL_END_72__{% endcapture %}{% capture recover72_after_6 %} $('littlePick').hidden=foot.mode!=='quay';$('littleCamera').hidden=foot.mode!=='helm';if($('littleCamera').hidden||isPaula())closeRachelViews71();
+ if(!isPaula()&&!$('littleCamera').hidden){$('littleCamera').setAttribute('aria-label','Choose Rachel D camera view');$('littleCamera').setAttribute('aria-expanded',String(!$('rachelViews71').hidden));$('littleCamera').setAttribute('aria-controls','rachelViews71');}
+ else{$('littleCamera').removeAttribute('aria-expanded');$('littleCamera').removeAttribute('aria-controls');$('littleCamera').setAttribute('aria-label',__ETM_LITERAL_END_72__{% endcapture %}{% assign recover72_before_6 = recover72_before_6 | remove: "__ETM_LITERAL_END_72__" %}{% assign recover72_after_6 = recover72_after_6 | remove: "__ETM_LITERAL_END_72__" %}{% assign sim = sim | replace_first: recover72_before_6, recover72_after_6 %}{% capture recover72_before_7 %}?'See Paula from outside':'Return to the helm');__ETM_LITERAL_END_72__{% endcapture %}{% capture recover72_after_7 %}?'See Paula from outside':'Return to the helm');}__ETM_LITERAL_END_72__{% endcapture %}{% assign recover72_before_7 = recover72_before_7 | remove: "__ETM_LITERAL_END_72__" %}{% assign recover72_after_7 = recover72_after_7 | remove: "__ETM_LITERAL_END_72__" %}{% assign sim = sim | replace_first: recover72_before_7, recover72_after_7 %}{% capture recover72_before_8 %} $('littleCamera').onclick=()=>{if(sim.view==='stern'__ETM_LITERAL_END_72__{% endcapture %}{% capture recover72_after_8 %} $('littleCamera').onclick=()=>{
+ if(!isPaula()){
+  if(!$('rachelViews71').hidden){closeRachelViews71();return;}
+  if(foot.mode==='helm'){
+   $('rachelViews71').hidden=false;syncRachelViews71();$('littleCamera').setAttribute('aria-expanded','true');
+  }
+  return;
+ }
+ if(sim.view==='stern'__ETM_LITERAL_END_72__{% endcapture %}{% assign recover72_before_8 = recover72_before_8 | remove: "__ETM_LITERAL_END_72__" %}{% assign recover72_after_8 = recover72_after_8 | remove: "__ETM_LITERAL_END_72__" %}{% assign sim = sim | replace_first: recover72_before_8, recover72_after_8 %}{% capture recover72_before_9 %} for(const id of ['littleAct','littleCamera','smallHaul','littleSkip']){__ETM_LITERAL_END_72__{% endcapture %}{% capture recover72_after_9 %} $('closeRachelViews71').onclick=()=>closeRachelViews71(true);
+ for(const btn of $('rachelViews71').querySelectorAll('[data-rachel-view]')){
+  btn.onclick=()=>{if(!isPaula()&&foot.mode==='helm')setView(btn.dataset.rachelView);closeRachelViews71(true)};
+ }
+ document.addEventListener('keydown',e=>{if(e.code==='Escape'&&!$('rachelViews71').hidden){closeRachelViews71(true);e.stopImmediatePropagation();e.preventDefault()}},true);
+ for(const id of ['littleAct','littleCamera','smallHaul','littleSkip']){__ETM_LITERAL_END_72__{% endcapture %}{% assign recover72_before_9 = recover72_before_9 | remove: "__ETM_LITERAL_END_72__" %}{% assign recover72_after_9 = recover72_after_9 | remove: "__ETM_LITERAL_END_72__" %}{% assign sim = sim | replace_first: recover72_before_9, recover72_after_9 %}{% capture recover72_before_10 %}function setView(v){__ETM_LITERAL_END_72__{% endcapture %}{% capture recover72_after_10 %}function closeRachelViews71(focus=false){
+ const el=$('rachelViews71');if(!el||el.hidden)return;el.hidden=true;
+ const b=$('littleCamera');b.setAttribute('aria-expanded','false');
+ if(focus&&!b.hidden)b.focus({preventScroll:true});
+}
+function syncRachelViews71(){
+ const panel=$('rachelViews71');if(!panel||panel.hidden)return;
+ for(const b of panel.querySelectorAll('[data-rachel-view]'))b.setAttribute('aria-pressed',String(sim.view===b.dataset.rachelView));
+}
+function setView(v){__ETM_LITERAL_END_72__{% endcapture %}{% assign recover72_before_10 = recover72_before_10 | remove: "__ETM_LITERAL_END_72__" %}{% assign recover72_after_10 = recover72_after_10 | remove: "__ETM_LITERAL_END_72__" %}{% assign sim = sim | replace_first: recover72_before_10, recover72_after_10 %}{% capture recover72_before_11 %}sim.view=v;$('mateCam')__ETM_LITERAL_END_72__{% endcapture %}{% capture recover72_after_11 %}sim.view=v;syncRachelViews71();$('mateCam')__ETM_LITERAL_END_72__{% endcapture %}{% assign recover72_before_11 = recover72_before_11 | remove: "__ETM_LITERAL_END_72__" %}{% assign recover72_after_11 = recover72_after_11 | remove: "__ETM_LITERAL_END_72__" %}{% assign sim = sim | replace_first: recover72_before_11, recover72_after_11 %}{% capture recover72_before_12 %}if(code==='KeyC'){setView(sim.view==='bridge'?'exterior':'bridge');return;}__ETM_LITERAL_END_72__{% endcapture %}{% capture recover72_after_12 %}if(code==='KeyC'){const views=['bridge','stern','chaseFar','exterior'];setView(isPaula()?(sim.view==='bridge'?'exterior':'bridge'):views[(views.indexOf(sim.view)+1)%views.length]);return;}__ETM_LITERAL_END_72__{% endcapture %}{% assign recover72_before_12 = recover72_before_12 | remove: "__ETM_LITERAL_END_72__" %}{% assign recover72_after_12 = recover72_after_12 | remove: "__ETM_LITERAL_END_72__" %}{% assign sim = sim | replace_first: recover72_before_12, recover72_after_12 %}{% capture recover72_before_13 %}  if(cmd==='workingDeck'&&!isPaula())__ETM_LITERAL_END_72__{% endcapture %}{% capture recover72_after_13 %}  if(cmd==='chaseFar'||cmd==='quarter71'){if(!isPaula())setView(cmd);return;}
+  if(cmd==='workingDeck'&&!isPaula())__ETM_LITERAL_END_72__{% endcapture %}{% assign recover72_before_13 = recover72_before_13 | remove: "__ETM_LITERAL_END_72__" %}{% assign recover72_after_13 = recover72_after_13 | remove: "__ETM_LITERAL_END_72__" %}{% assign sim = sim | replace_first: recover72_before_13, recover72_after_13 %}{% capture recover72_before_14 %} const land=shore.active;
+ $('landHud66')__ETM_LITERAL_END_72__{% endcapture %}{% capture recover72_after_14 %} const land=shore.active;
+ for(const o of $('views66').querySelectorAll('[data-rachel-only]')){const dis=isPaula();if(o.disabled!==dis){o.disabled=dis;o.hidden=dis}}
+ $('landHud66')__ETM_LITERAL_END_72__{% endcapture %}{% assign recover72_before_14 = recover72_before_14 | remove: "__ETM_LITERAL_END_72__" %}{% assign recover72_after_14 = recover72_after_14 | remove: "__ETM_LITERAL_END_72__" %}{% assign sim = sim | replace_first: recover72_before_14, recover72_after_14 %}{% capture recover72_before_15 %}<div id="message61" aria-live="polite"></div>__ETM_LITERAL_END_72__{% endcapture %}{% capture recover72_after_15 %}<div id="message61" aria-live="polite"></div><button id="recoverDrive72" type="button" hidden>↶ Back to road</button>__ETM_LITERAL_END_72__{% endcapture %}{% assign recover72_before_15 = recover72_before_15 | remove: "__ETM_LITERAL_END_72__" %}{% assign recover72_after_15 = recover72_after_15 | remove: "__ETM_LITERAL_END_72__" %}{% assign sim = sim | replace_first: recover72_before_15, recover72_after_15 %}{% capture recover72_before_16 %}#roamPanel61 header{__ETM_LITERAL_END_72__{% endcapture %}{% capture recover72_after_16 %}#roadUi #recoverDrive72{position:absolute;left:50%;bottom:max(66px,calc(env(safe-area-inset-bottom) + 52px));transform:translateX(-50%);pointer-events:auto;touch-action:manipulation;min-height:44px;padding:8px 18px;font:700 14px system-ui;white-space:nowrap;color:#19352e;background:#fff0bd;border:2px solid #fff9db;border-radius:12px;box-shadow:0 3px 14px #06141b99;z-index:3}
+#roadUi #recoverDrive72[hidden]{display:none}
+@media(pointer:coarse){#roadUi #recoverDrive72{bottom:max(174px,calc(env(safe-area-inset-bottom) + 153px))}}
+#roamPanel61 header{__ETM_LITERAL_END_72__{% endcapture %}{% assign recover72_before_16 = recover72_before_16 | remove: "__ETM_LITERAL_END_72__" %}{% assign recover72_after_16 = recover72_after_16 | remove: "__ETM_LITERAL_END_72__" %}{% assign sim = sim | replace_first: recover72_before_16, recover72_after_16 %}{% capture recover72_before_17 %}offRoad57=false,recoveryCooldown57=0;__ETM_LITERAL_END_72__{% endcapture %}{% capture recover72_after_17 %}offRoad57=false,recoveryCooldown57=0,stuckDrive72=0,lastRecoverTick72=-Infinity;__ETM_LITERAL_END_72__{% endcapture %}{% assign recover72_before_17 = recover72_before_17 | remove: "__ETM_LITERAL_END_72__" %}{% assign recover72_after_17 = recover72_after_17 | remove: "__ETM_LITERAL_END_72__" %}{% assign sim = sim | replace_first: recover72_before_17, recover72_after_17 %}{% capture recover72_before_18 %}contactUntil57=0;offRoad57=false;recoveryCooldown57=0;__ETM_LITERAL_END_72__{% endcapture %}{% capture recover72_after_18 %}contactUntil57=0;offRoad57=false;recoveryCooldown57=0;stuckDrive72=0;lastRecoverTick72=-Infinity;__ETM_LITERAL_END_72__{% endcapture %}{% assign recover72_before_18 = recover72_before_18 | remove: "__ETM_LITERAL_END_72__" %}{% assign recover72_after_18 = recover72_after_18 | remove: "__ETM_LITERAL_END_72__" %}{% assign sim = sim | replace_first: recover72_before_18, recover72_after_18 %}{% capture recover72_before_19 %}if((onDeck||s&&s.margin< -1)&&Math.abs(shore.speed)>1&&shore.driving)lastGoodDrive57={x:shore.x,z:shore.z,yaw:shore.yaw};__ETM_LITERAL_END_72__{% endcapture %}{% capture recover72_after_19 %}if(Math.abs(shore.speed)>1&&shore.driving){
+  if(kidDrive72()&&s&&s.margin<-.8){
+   const dx=s.b[0]-s.a[0],dz=s.b[1]-s.a[1],align=(dx*Math.sin(shore.yaw)-dz*Math.cos(shore.yaw))/(Math.hypot(dx,dz)||1);
+   if(s.road.one?align>.86:Math.abs(align)>.86)lastGoodDrive57={x:shore.x,z:shore.z,yaw:shore.yaw};
+  }else if(!kidDrive72()&&(onDeck||s&&s.margin< -1))lastGoodDrive57={x:shore.x,z:shore.z,yaw:shore.yaw};
+ }__ETM_LITERAL_END_72__{% endcapture %}{% assign recover72_before_19 = recover72_before_19 | remove: "__ETM_LITERAL_END_72__" %}{% assign recover72_after_19 = recover72_after_19 | remove: "__ETM_LITERAL_END_72__" %}{% assign sim = sim | replace_first: recover72_before_19, recover72_after_19 %}{% capture recover72_before_20 %}if(offRoad57&&Math.abs(shore.speed)>8)shore.speed*=Math.exp(-.81*dt);__ETM_LITERAL_END_72__{% endcapture %}{% capture recover72_after_20 %}if(offRoad57&&kidDrive72()&&shore.speed>4.6)shore.speed=Math.max(4.6,shore.speed-dt*4.8);
+  else if(offRoad57&&Math.abs(shore.speed)>8)shore.speed*=Math.exp(-.81*dt);__ETM_LITERAL_END_72__{% endcapture %}{% assign recover72_before_20 = recover72_before_20 | remove: "__ETM_LITERAL_END_72__" %}{% assign recover72_after_20 = recover72_after_20 | remove: "__ETM_LITERAL_END_72__" %}{% assign sim = sim | replace_first: recover72_before_20, recover72_after_20 %}{% capture recover72_before_21 %}function handleCarStep57(dt,previousYaw,forward,turn){__ETM_LITERAL_END_72__{% endcapture %}{% capture recover72_after_21 %}function kidDrive72(){
+ return shore.active&&carJoystick61()&&!roam61.ghost&&!cones66&&!['ghost','yard','freight','fork'].includes(roam61.activity);
+}
+function recoverySpot72(){
+ const x=shore.x,z=shore.z,pose=lastGoodDrive57;
+ const here=nearestDrive57(x,z),along=tour66?routePosition(x,z).s:null;
+ const safe=p=>{
+  if(Math.hypot(p.x-x,p.z-z)>16||!tryCar57(p.x,p.z,p.yaw))return false;
+  if(along!==null&&routePosition(p.x,p.z).s>along+.1)return false;
+  const span=S61().len*.48,half=S61().track*.5;
+  for(const u of [-half,half])for(const v of [-span,span]){
+   const [px,pz]=world61(p.x,p.z,p.yaw,u,v);
+   if(wet63(px,pz)||!clearHouseEdge57(px,pz)||!landAllowed(px,pz,true,p.yaw))return false;
+  }
+  return true;
+ };
+ // Return to the road the car was on; don't jump to another street.
+ const preferred=pose&&nearestDrive57(pose.x,pose.z)?.road;
+ if(pose&&preferred&&safe(pose))return pose;
+ if(!here)return null;
+ const near=[];
+ for(const {a,b,road} of parkCells.get(parkCellKey(x,z))||[]){
+  if(road!==here.road)continue;
+  const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);if(l<.05)continue;
+  const q=projectRoad(x,z,a,b);if(q.d>14)continue;
+  const dot=(dx*Math.sin(shore.yaw)-dz*Math.cos(shore.yaw))/l,sign=road.one||dot>=0?1:-1;
+  const yaw=Math.atan2(dx*sign,-dz*sign),off=Math.min(1.05,road.w*.15),t=q.t;
+  for(const retreat of [0,1.5,3.2]){
+   const next=clamp(t-retreat*sign/l,0,1);
+   for(const lane of [off,0,-off]){
+    const px=mix(a[0],b[0],next)-Math.cos(yaw)*lane,pz=mix(a[1],b[1],next)-Math.sin(yaw)*lane;
+    near.push({x:px,z:pz,yaw,score:Math.hypot(px-x,pz-z)+retreat*.36+(lane<0?2:lane===0?.8:0)});
+   }
+  }
+ }
+ near.sort((a,b)=>a.score-b.score);
+ return near.find(safe)||null;
+}
+function roadRescue72(){
+ if(!kidDrive72()||Math.abs(shore.speed)>.9||performance.now()<recoveryCooldown57)return false;
+ const p=recoverySpot72();if(!p)return false;
+ resetCarTouch61();shore.held.clear();roam61.slip=0;roam61.slide=false;roam61.loadPitch=0;
+ Object.assign(shore,{x:p.x,z:p.z,yaw:p.yaw,speed:0,steer:0,look:0});
+ stuckDrive72=0;contactUntil57=0;recoveryCooldown57=performance.now()+800;
+ suspension62.valid=false;lastRecoverTick72=roam61.clock;lastGuidePaint=-1;
+ if(tour66)tour66.assisted=true;
+ parkPose61();updateSurface57();shoreMessage('Back on the road!');refresh61();return true;
+}
+function handleCarStep57(dt,previousYaw,forward,turn){__ETM_LITERAL_END_72__{% endcapture %}{% assign recover72_before_21 = recover72_before_21 | remove: "__ETM_LITERAL_END_72__" %}{% assign recover72_after_21 = recover72_after_21 | remove: "__ETM_LITERAL_END_72__" %}{% assign sim = sim | replace_first: recover72_before_21, recover72_after_21 %}{% capture recover72_before_22 %}if(!sc)return;
+ const yaw=shore.yaw,dx=Math.sin(yaw)*sc__ETM_LITERAL_END_72__{% endcapture %}{% capture recover72_after_22 %}if(!sc){stuckDrive72=0;return;}
+ const yaw=shore.yaw,dx=Math.sin(yaw)*sc__ETM_LITERAL_END_72__{% endcapture %}{% assign recover72_before_22 = recover72_before_22 | remove: "__ETM_LITERAL_END_72__" %}{% assign recover72_after_22 = recover72_after_22 | remove: "__ETM_LITERAL_END_72__" %}{% assign sim = sim | replace_first: recover72_before_22, recover72_after_22 %}{% capture recover72_before_23 %}if(tryCar57(x+dx,z+dz,yaw)){shore.x=x+dx;shore.z=z+dz;return;}__ETM_LITERAL_END_72__{% endcapture %}{% capture recover72_after_23 %}if(tryCar57(x+dx,z+dz,yaw)){shore.x=x+dx;shore.z=z+dz;stuckDrive72=0;return;}__ETM_LITERAL_END_72__{% endcapture %}{% assign recover72_before_23 = recover72_before_23 | remove: "__ETM_LITERAL_END_72__" %}{% assign recover72_after_23 = recover72_after_23 | remove: "__ETM_LITERAL_END_72__" %}{% assign sim = sim | replace_first: recover72_before_23, recover72_after_23 %}{% capture recover72_before_24 %}shore.speed*=Math.exp(-dt*(wall?2.6:1.1));return;__ETM_LITERAL_END_72__{% endcapture %}{% capture recover72_after_24 %}shore.speed*=Math.exp(-dt*(wall?2.6:1.1));stuckDrive72=0;return;__ETM_LITERAL_END_72__{% endcapture %}{% assign recover72_before_24 = recover72_before_24 | remove: "__ETM_LITERAL_END_72__" %}{% assign recover72_after_24 = recover72_after_24 | remove: "__ETM_LITERAL_END_72__" %}{% assign sim = sim | replace_first: recover72_before_24, recover72_after_24 %}{% capture recover72_before_25 %}if(forward)contactUntil57=performance.now()+4500;__ETM_LITERAL_END_72__{% endcapture %}{% capture recover72_after_25 %}if(forward)contactUntil57=performance.now()+4500;
+ if(kidDrive72()&&forward>.24){
+  if((stuckDrive72+=dt)>=.85){stuckDrive72=0;roadRescue72();}
+ }else stuckDrive72=0;__ETM_LITERAL_END_72__{% endcapture %}{% assign recover72_before_25 = recover72_before_25 | remove: "__ETM_LITERAL_END_72__" %}{% assign recover72_after_25 = recover72_after_25 | remove: "__ETM_LITERAL_END_72__" %}{% assign sim = sim | replace_first: recover72_before_25, recover72_after_25 %}{% capture recover72_before_26 %}if(!e.repeat&&e.code==='KeyR'){recoverRoad57();return;}__ETM_LITERAL_END_72__{% endcapture %}{% capture recover72_after_26 %}if(!e.repeat&&e.code==='KeyR'){if(kidDrive72()){if(contactUntil57>performance.now()||offRoad57)roadRescue72();}else recoverRoad57();return;}__ETM_LITERAL_END_72__{% endcapture %}{% assign recover72_before_26 = recover72_before_26 | remove: "__ETM_LITERAL_END_72__" %}{% assign recover72_after_26 = recover72_after_26 | remove: "__ETM_LITERAL_END_72__" %}{% assign sim = sim | replace_first: recover72_before_26, recover72_after_26 %}{% capture recover72_before_27 %}    shore.held.add(e.code);__ETM_LITERAL_END_72__{% endcapture %}{% capture recover72_after_27 %}    if(!e.repeat||shore.held.has(e.code))shore.held.add(e.code);__ETM_LITERAL_END_72__{% endcapture %}{% assign recover72_before_27 = recover72_before_27 | remove: "__ETM_LITERAL_END_72__" %}{% assign recover72_after_27 = recover72_after_27 | remove: "__ETM_LITERAL_END_72__" %}{% assign sim = sim | replace_first: recover72_before_27, recover72_after_27 %}{% capture recover72_before_28 %}const message=shore.until>performance.now()?shore.message:'';const speed='';__ETM_LITERAL_END_72__{% endcapture %}{% capture recover72_after_28 %}const message=shore.until>performance.now()?shore.message:'';const speed='';
+ $('recoverDrive72').hidden=!kidDrive72()||Math.abs(shore.speed)>.9||performance.now()<recoveryCooldown57||!(contactUntil57>performance.now()||offRoad57);__ETM_LITERAL_END_72__{% endcapture %}{% assign recover72_before_28 = recover72_before_28 | remove: "__ETM_LITERAL_END_72__" %}{% assign recover72_after_28 = recover72_after_28 | remove: "__ETM_LITERAL_END_72__" %}{% assign sim = sim | replace_first: recover72_before_28, recover72_after_28 %}{% capture recover72_before_29 %}$('menu61').onclick=openPanel61;__ETM_LITERAL_END_72__{% endcapture %}{% capture recover72_after_29 %}$('recoverDrive72').onclick=()=>{if(!roadRescue72())shoreMessage('No clear road spot here. Try a short reverse.');};
+ $('menu61').onclick=openPanel61;__ETM_LITERAL_END_72__{% endcapture %}{% assign recover72_before_29 = recover72_before_29 | remove: "__ETM_LITERAL_END_72__" %}{% assign recover72_after_29 = recover72_after_29 | remove: "__ETM_LITERAL_END_72__" %}{% assign sim = sim | replace_first: recover72_before_29, recover72_after_29 %}{% capture recover72_before_30 %}  const r=tour66;r.elapsed+=dt;__ETM_LITERAL_END_72__{% endcapture %}{% capture recover72_after_30 %}  const r=tour66;r.elapsed+=dt;
+  if(roam61.clock-lastRecoverTick72<.2||r.assisted&&Math.abs(shore.speed)<.04&&roam61.clock-lastRecoverTick72<1.6)return;__ETM_LITERAL_END_72__{% endcapture %}{% assign recover72_before_30 = recover72_before_30 | remove: "__ETM_LITERAL_END_72__" %}{% assign recover72_after_30 = recover72_after_30 | remove: "__ETM_LITERAL_END_72__" %}{% assign sim = sim | replace_first: recover72_before_30, recover72_after_30 %}{% capture recover72_before_31 %}record=!career66.toursDone[r.id]||t<career66.toursDone[r.id];__ETM_LITERAL_END_72__{% endcapture %}{% capture recover72_after_31 %}record=!r.assisted&&(!career66.toursDone[r.id]||t<career66.toursDone[r.id]);__ETM_LITERAL_END_72__{% endcapture %}{% assign recover72_before_31 = recover72_before_31 | remove: "__ETM_LITERAL_END_72__" %}{% assign recover72_after_31 = recover72_after_31 | remove: "__ETM_LITERAL_END_72__" %}{% assign sim = sim | replace_first: recover72_before_31, recover72_after_31 %}{{- sim -}}
