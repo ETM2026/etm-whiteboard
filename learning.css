@@ -208,6 +208,17 @@ body[data-view=coach] .activityArea{max-width:940px;margin:0 auto}
 .studioStage .coachTransport button[hidden]{display:none}
 .studioStage .coachView{margin:0 auto;border-radius:14px}
 .studioStage .rollView,.studioStage .pianoScroller{display:block;position:relative;overflow-x:auto;max-width:100%;margin:0;padding:0;scrollbar-width:thin}
+/* Falling notes and the keys share one stationary rail. */
+.studioStage .rollView.fitFallingKeys{overflow-x:hidden}
+.studioStage .rollView.fitFallingKeys .keyRail{container-type:inline-size}
+.studioStage .rollView.fitFallingKeys .whiteKey{
+  font-size:clamp(7px,calc(65cqw / var(--falling-white-keys)),19px);
+  border-radius:0 0 min(7px,10%) min(7px,10%);
+}
+.studioStage .rollView.fitFallingKeys .blackKey{
+  font-size:clamp(5px,calc(35cqw / var(--falling-white-keys)),12px);
+  border-radius:0 0 min(7px,14%) min(7px,14%);
+}
 .studioStage .keyRail{position:relative;background:#1c2b49;padding-bottom:5px}
 .studioStage .fallingCanvas{width:100%;height:clamp(148px,27dvh,310px);max-height:none;pointer-events:none}
 .studioStage .coachKeyboard{height:clamp(104px,17dvh,152px);min-width:0;background:#192934}
@@ -453,3 +464,7 @@ body:has(.tradeCard) .roomBreadcrumb{margin-bottom:4px}
 .etmActivityTile span{flex:none;font-size:1.35rem}
 .etmActivityTile strong{font-size:clamp(.88rem,3.6vw,1.15rem);line-height:1.15;overflow-wrap:anywhere}
 @media(min-width:740px){.etmActivityGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}}
+/* Fit view on a phone keeps a little more room for the keys themselves. */
+@media(max-width:600px) and (orientation:portrait){
+  .studioStage .rollView.fitFallingKeys .fallingCanvas{height:clamp(146px,22dvh,200px)}
+}

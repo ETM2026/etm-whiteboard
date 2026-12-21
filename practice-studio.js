@@ -1,7 +1,7 @@
 // The same practice card is used on Home, Music and My pieces.
 window.ETMStudio = (function () {
   const builtIn = 'etm-demo-1';
-  const switches = ['names', 'keyboard', 'metronome', 'loop', 'accompany', 'followScore', 'followTempo', 'largeSheet', 'lineFocus', 'wideKeys'];
+  const switches = ['names', 'keyboard', 'metronome', 'loop', 'accompany', 'followScore', 'followTempo', 'largeSheet', 'lineFocus', 'wideKeys', 'wideFallingKeys'];
   const speeds = [25,40,50,60,70,75,80,90,100];
   const hands = {right:'Right hand', left:'Left hand', both:'Both hands'};
   const modes = {wait:'Wait for me', steady:'Keep the beat', rhythm:'Rhythm only'};
@@ -211,34 +211,60 @@ window.ETMStudio = (function () {
       },actions,'quietButton');
     }
   }
+  const isBlack=pitch=>[1,3,6,8,10].includes(pitch%12);
+  function fallingKeyRange(pitches) {
+    // Keep every note used by the selected bars/hand in one fixed layout.
+    let low=pitches.length?108:60,high=pitches.length?21:71;
+    for(const pitch of pitches){if(pitch<low)low=pitch;if(pitch>high)high=pitch}
+    low=Math.max(21,low);high=Math.min(108,high);
+    if(isBlack(low)&&low>21)low--;
+    if(isBlack(high)&&high<108)high++;
+    let whites=0;
+    for(let n=low;n<=high;n++)if(!isBlack(n))whites++;
+    while(whites<7&&(low>21||high<108)){
+      if(low>21){do{low--}while(isBlack(low));whites++}
+      if(whites<7&&high<108){do{high++}while(isBlack(high));whites++}
+    }
+    return {low,high};
+  }
   function buildKeys(c,parent,view) {
     // All keys and falling notes use the same positions, including sharps.
     const events=c.groups.flatMap(g=>g.events),pitches=events.map(e=>e.pitch);
     const spellings=new Map(events.map(e=>[e.pitch,musicEventLabel(e)]));
-    const low=Math.max(21,Math.floor((pitches.length?Math.min(...pitches):60)/12)*12);
-    const high=Math.min(108,Math.floor((pitches.length?Math.max(...pitches):71)/12)*12+11);
+    const falling=c.options.view==='falling';
+    let low,high;
+    if(falling)({low,high}=fallingKeyRange(pitches));
+    else {
+      low=Math.max(21,Math.floor((pitches.length?Math.min(...pitches):60)/12)*12);
+      high=Math.min(108,Math.floor((pitches.length?Math.max(...pitches):71)/12)*12+11);
+    }
     const layout=new Map();
     let whites=0;
     for(let pitch=low;pitch<=high;pitch++){
-      const black=[1,3,6,8,10].includes(pitch%12);
+      const black=isBlack(pitch);
       layout.set(pitch,{black,center:whites+(black?0:.5)});
       if(!black)whites++;
     }
-    const falling=c.options.view==='falling';
     const wrap=falling?view:node('div',undefined,parent,'pianoScroller');
     const rail=node('div',undefined,wrap,'keyRail');
-    rail.style.minWidth=(whites*(c.options.keyboard?(c.options.wideKeys?76:54):38))+'px';
+    const sizeFalling=()=>{
+      const wide=!!(c.options.keyboard&&c.options.wideFallingKeys);
+      wrap.classList.toggle('fitFallingKeys',!wide);
+      rail.style.minWidth=wide?(whites*54)+'px':'0';
+    };
     if(falling) {
       wrap.classList.add('rollView');
+      sizeFalling();
       rail.append(coachCanvas);
       coachCanvas.width=Math.max(1280,whites*70);
       coachCanvas.height=440;
-    }
-    c.rails={layout,whites,rail,wrap};
+    }else rail.style.minWidth=(whites*(c.options.keyboard?(c.options.wideKeys?76:54):38))+'px';
+    c.rails={layout,whites,rail,wrap,falling,sizeFalling};
     c.keys=[];c.lastKeyPaint=null;
     if(!c.options.keyboard)return;
     const keys=node('div',undefined,rail,'coachKeyboard');
     keys.style.width='100%';
+    if(falling)keys.style.setProperty('--falling-white-keys',whites);
     const pressed=new Map();
     function release(pitch) {
       const touch=pressed.get(pitch);
@@ -278,7 +304,7 @@ window.ETMStudio = (function () {
 
   function paintRoll(c,canvas) {
     if(!c.rails||!canvas)return;
-    const {layout,whites,rail,wrap}=c.rails;
+    const {layout,whites}=c.rails;
     const actualHeight=Math.round(canvas.clientHeight*canvas.width/Math.max(1,canvas.clientWidth));
     if(canvas.clientWidth && actualHeight>80 && actualHeight!==canvas.height)canvas.height=actualHeight;
     const ctx=canvas.getContext('2d'),width=canvas.width,height=canvas.height,unit=width/whites;
@@ -318,19 +344,11 @@ window.ETMStudio = (function () {
       }
     }
     ctx.fillStyle='#f9cd78';ctx.fillRect(0,height-5,width,5);
-    if(wrap.scrollWidth>wrap.clientWidth && !heldPiano.size){
-      const focus=c.options.mode==='wait'&&!c.listening?c.groups[c.index]:c.groups.find(g=>g.start>=c.beat);
-      if(focus && focus!==c.previousFocus) {
-        const pos=layout.get(focus.events[0].pitch);
-        const x=pos.center*rail.offsetWidth/whites;
-        if(x<wrap.scrollLeft+18||x>wrap.scrollLeft+wrap.clientWidth-18)wrap.scrollLeft=x-wrap.clientWidth/2;
-        c.previousFocus=focus;
-      }
-    }
+
   }
 
   function keyboardPaging(c){
-    const {wrap,rail,whites}=c.rails||{};
+    const {wrap,rail,whites,falling,sizeFalling}=c.rails||{};
     if(!wrap||!rail||!c.options.keyboard)return;
     const row=node('div',undefined,null,'studioKeyPaging');
     row.setAttribute('role','group');row.setAttribute('aria-label','Show more piano keys');
@@ -340,16 +358,22 @@ window.ETMStudio = (function () {
     const wider=btn('Wider keys',()=>{
       if(coach!==c)return;
       const from=rail.clientWidth,oldScroll=wrap.scrollLeft;
-      c.options.wideKeys=!c.options.wideKeys;
-      rail.style.minWidth=(whites*(c.options.wideKeys?76:54))+'px';
+      if(falling){
+        c.options.wideFallingKeys=!c.options.wideFallingKeys;
+        sizeFalling();
+      }else {
+        c.options.wideKeys=!c.options.wideKeys;
+        rail.style.minWidth=(whites*(c.options.wideKeys?76:54))+'px';
+      }
       wrap.scrollLeft=oldScroll*rail.clientWidth/Math.max(1,from);
-      wider.setAttribute('aria-pressed',String(!!c.options.wideKeys));
       c.keepPractice=true;pieceBookmarkSave(c);refresh();paintCoach();
     },row,'quietButton');
-    wider.setAttribute('aria-pressed',String(!!c.options.wideKeys));
     const next=btn('Higher keys ›',()=>scroll(1),row,'quietButton');
     function refresh(){
       if(!row.isConnected){observer?.disconnect();return}
+      const wide=!!c.options[falling?'wideFallingKeys':'wideKeys'];
+      wider.setAttribute('aria-pressed',String(wide));
+      if(falling)wider.textContent=wide?'Fit all keys':'Wider keys';
       const overflow=wrap.scrollWidth-wrap.clientWidth;
       previous.hidden=next.hidden=overflow<2;
       previous.disabled=wrap.scrollLeft<2;
